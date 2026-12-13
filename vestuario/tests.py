@@ -214,3 +214,26 @@ class VestuarioTest(TestCase):
         self.configurar(accion="publicar")
         self.configurar(accion="iniciar", tipo="voto")
         self.assertFalse(Ventana.objects.get(partido=self.p, tipo="voto").abierta)
+
+    def test_plantel_y_asistencia_sin_cuenta(self):
+        url = reverse("plantel")
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.p.inicio = timezone.datetime(2026, 12, 13, 12, tzinfo=timezone.get_current_timezone())
+        self.p.rival = "Alfa Urban"
+        self.p.publicado = True
+        self.p.save()
+        jugador = self.jugadores[0]
+        jugador.first_name = "Checho"
+        jugador.save()
+        Participacion.objects.create(partido=self.p, jugador=jugador, jugo=True)
+        self.client.force_login(jugador)
+        respuesta = self.client.get(url)
+        self.assertContains(respuesta, "Sergi (Checho)")
+        tarjetas = {t["dorsal"]: t for t in respuesta.context["tarjetas"]}
+        self.assertEqual(len(tarjetas), 12)
+        self.assertEqual(tarjetas[2]["ficha"].jugador, jugador)
+        self.assertEqual(tarjetas[23]["porcentaje"], 100)
+        self.assertIsNone(tarjetas[23]["ficha"])
+        self.assertEqual(tarjetas[4]["porcentaje"], 0)
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(url), "Nuestro plantel")

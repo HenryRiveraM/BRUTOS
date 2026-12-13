@@ -1,0 +1,39 @@
+from datetime import date
+
+from django.utils import timezone
+
+from .estadisticas import temporada
+from .models import Partido
+
+# Orden de las poleras en la lámina del club.
+POLERAS = [
+    (2, "Sergi", "Checho"), (4, "Nacho", ""), (6, "Seto", ""), (7, "Sebas", "Sebas7"),
+    (8, "Toño", ""), (9, "Chichero", ""), (11, "Lucas", ""), (16, "Rivera", ""),
+    (17, "Pofy", ""), (23, "Santi", ""), (34, "Xavi", ""), (77, "Brugui", ""),
+]
+
+
+def resumen_plantel():
+    fichas, _, _ = temporada()
+    partidos = list(Partido.objects.filter(publicado=True))
+    total = len(partidos)
+    tarjetas = []
+    for indice, (dorsal, nombre, alias) in enumerate(POLERAS):
+        nombres = {nombre.casefold(), alias.casefold()} - {""}
+        candidatos = [f for f in fichas.values() if f.jugador.nombre.strip().casefold() in nombres]
+        if not candidatos:
+            candidatos = [f for f in fichas.values() if f.jugador.dorsal == dorsal]
+        ficha = candidatos[0] if len(candidatos) == 1 else None
+        presentes = {fila["partido"].pk for fila in ficha.historial} if ficha else set()
+        # Santi asistió antes de registrarse. La asistencia no otorga puntos.
+        if dorsal == 23:
+            presentes.update(p.pk for p in partidos if p.rival.casefold() == "alfa urban"
+                             and timezone.localdate(p.inicio) == date(2026, 12, 13))
+        tarjetas.append({
+            "nombre": "Sergi (Checho)" if dorsal == 2 else nombre,
+            "dorsal": dorsal, "ficha": ficha, "presentes": len(presentes),
+            "porcentaje": round(100 * len(presentes) / total) if total else None,
+            "x": (146, 408, 669, 924)[indice % 4],
+            "y": (358, 672, 982)[indice // 4],
+        })
+    return tarjetas, total

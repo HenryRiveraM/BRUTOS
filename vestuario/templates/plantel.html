@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Nuestro plantel{% endblock %}
+{% block contenido %}
+<p class="etiqueta"><i class="rayas"></i>Bruto FC · Fútbol 7</p>
+<h1>Nuestro plantel<span>.</span></h1>
+<p>{{ tarjetas|length }} jugadores · {{ total }} jornada{{ total|pluralize }} publicada{{ total|pluralize }}</p>
+<div class="plantel">
+  {% for t in tarjetas %}
+    <article class="polera">
+      <div class="espalda" style="--x:{{ t.x }};--y:{{ t.y }}" aria-hidden="true"></div>
+      <h2><span>#{{ t.dorsal }}</span>
+        {% if t.ficha and not user.is_staff %}<a href="{% url 'ficha' t.ficha.jugador.pk %}">{{ t.nombre }}&nbsp;↗</a>{% else %}{{ t.nombre }}{% endif %}
+      </h2>
+      <p>Asistencia <b>{% if total %}{{ t.porcentaje }}% · {{ t.presentes }}/{{ total }}{% else %}—{% endif %}</b></p>
+      {% if t.ficha.historial %}
+        <p>Nota media <b>{{ t.ficha.media|floatformat:1|default:"—" }}</b></p>
+        <p>Puntos <b>{{ t.ficha.puntos }}</b></p>
+        <p>Goles / asist. <b>{{ t.ficha.goles }} / {{ t.ficha.asistencias }}</b></p>
+        {% if t.ficha.premios %}<strong>★ Bruto del Día × {{ t.ficha.premios }}</strong>{% endif %}
+      {% elif t.presentes %}<small>Asistencia registrada. Sin estadísticas en el acta.</small>
+      {% else %}<small>Sin partidos registrados</small>{% endif %}
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}

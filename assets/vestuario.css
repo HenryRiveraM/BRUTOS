@@ -121,3 +121,28 @@ details p { margin: 10px 0; }
 .control-formulario p { font-size: .88rem; color: #60554d; }
 .control-formulario button:disabled { color: #635a50; background: #e4ded5; cursor: default; }
 .controles-jornada { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; align-items: start; }
+
+.plantel { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; margin-top: 24px; }
+.polera { position: relative; background: #fffaf2; border: 1px solid var(--borde); padding: 14px; }
+.espalda {
+  aspect-ratio: 256 / 304;
+  max-width: 205px;
+  margin: 0 auto 16px;
+  background: url('/assets/poleras.png') no-repeat;
+  background-size: 421.875% auto;
+  background-position: calc((var(--x) - 128) * 100% / 824) calc((var(--y) - 152) * 100% / 1046);
+}
+.polera h2 { font-size: clamp(1.35rem,2vw,1.8rem); line-height: 1.1; }
+.polera h2 span, .polera strong { color: var(--granate); }
+.polera a::after { content: ""; position: absolute; inset: 0; }
+.polera:has(a:hover) { border-color: var(--granate); }
+.polera p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px; border-top: 1px solid #ded5c9; padding: 7px 0; }
+.polera p, .polera strong { font-size: .85rem; }
+@media(max-width:940px) { .plantel { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media(max-width:700px) {
+  .plantel { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .polera { padding: 10px; }
+  .banda a { font-size: clamp(.72rem,3.3vw,.88rem); }
+  .polera p { font-size: .77rem; }
+  .vest header { flex-wrap: wrap; padding-block: 10px; }
+}

@@ -21,6 +21,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .estadisticas import temporada
+from .plantel import resumen_plantel
 from .forms import Alta, FechaJornada, Horario, NuevaJornada, Perfil, imagen_web
 from .models import (Alineacion, Comentario, Foto, Invitacion, Jugador, Nota, Participacion,
                      Partido, Reaccion, Ventana, Voto)
@@ -116,6 +117,12 @@ def inicio(request):
     abiertas = Ventana.objects.filter(Q(cierra__isnull=True) | Q(cierra__gt=ahora), partido__publicado=False, abre__lte=ahora).select_related("partido")
     return render(request, "inicio.html", {"ficha": fichas[request.user.pk], "siguiente": siguiente, "ultima": ultima,
                   "ganadores": premios.get(ultima.pk, []) if ultima else [], "abiertas": abiertas})
+
+
+@login_required
+def plantel(request):
+    tarjetas, total = resumen_plantel()
+    return render(request, "plantel.html", {"tarjetas": tarjetas, "total": total})
 
 
 @solo_jugador
