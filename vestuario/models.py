@@ -52,14 +52,15 @@ class Ventana(models.Model):
     partido = models.ForeignKey(Partido, on_delete=models.CASCADE, related_name="ventanas")
     tipo = models.CharField(max_length=5, choices=TIPOS)
     abre = models.DateTimeField()
-    cierra = models.DateTimeField()
+    cierra = models.DateTimeField(null=True)
 
     class Meta:
         unique_together = ("partido", "tipo")
 
     @property
     def abierta(self):
-        return not self.partido.publicado and self.abre <= timezone.now() < self.cierra
+        ahora = timezone.now()
+        return not self.partido.publicado and self.abre <= ahora and (self.cierra is None or ahora < self.cierra)
 
 
 class Participacion(models.Model):

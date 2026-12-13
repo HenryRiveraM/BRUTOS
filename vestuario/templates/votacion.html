@@ -34,10 +34,10 @@
           </fieldset>
         {% endfor %}
       </div>
-      <div class="cierre-voto"><p>Cierra el {{ ventanas.voto.cierra|date:"d M · H:i" }}. Puedes votar una vez.</p><button>Enviar votación</button></div>
+      <div class="cierre-voto"><p>{% if ventanas.voto.cierra %}Cierra el {{ ventanas.voto.cierra|date:"d M · H:i" }}. {% endif %}Puedes votar una vez.</p><button>Enviar votación</button></div>
     </form>
     <script defer src="/assets/votacion.js"></script>
   {% else %}
-    <p class="boleta-estado">Votación cerrada.{% if ventanas.voto %} Horario del {{ ventanas.voto.abre|date:"d M · H:i" }} al {{ ventanas.voto.cierra|date:"d M · H:i" }}.{% endif %}</p>
+    <p class="boleta-estado">Votación cerrada.{% if ventanas.voto.cierra %} Horario del {{ ventanas.voto.abre|date:"d M · H:i" }} al {{ ventanas.voto.cierra|date:"d M · H:i" }}.{% elif ventanas.voto %} Abre el {{ ventanas.voto.abre|date:"d M · H:i" }}.{% endif %}</p>
   {% endif %}
 </section>

@@ -12,7 +12,7 @@ from django.contrib.auth.views import LoginView
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Q
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -112,7 +112,8 @@ def inicio(request):
     pendientes = Partido.objects.filter(publicado=False).order_by("inicio")
     siguiente = pendientes.filter(inicio__gte=timezone.now()).first() or pendientes.last()
     ultima = Partido.objects.filter(publicado=True).first()
-    abiertas = Ventana.objects.filter(partido__publicado=False, abre__lte=timezone.now(), cierra__gt=timezone.now()).select_related("partido")
+    ahora = timezone.now()
+    abiertas = Ventana.objects.filter(Q(cierra__isnull=True) | Q(cierra__gt=ahora), partido__publicado=False, abre__lte=ahora).select_related("partido")
     return render(request, "inicio.html", {"ficha": fichas[request.user.pk], "siguiente": siguiente, "ultima": ultima,
                   "ganadores": premios.get(ultima.pk, []) if ultima else [], "abiertas": abiertas})
 
@@ -337,6 +338,17 @@ def programar(p, data):
     Ventana.objects.update_or_create(partido=p, tipo=tipo, defaults={"abre": abre, "cierra": cierra})
 
 
+def requisito_inicio(p, tipo, ahora, participantes):
+    if tipo in ("lista", "once") and ahora >= p.inicio:
+        return "El partido ya empezó."
+    if tipo == "voto":
+        if ahora < p.inicio:
+            return "Disponible después del inicio del partido."
+        if p.goles is None or participantes < 2:
+            return "Guarda el marcador y marca al menos dos jugadores que jugaron."
+    return ""
+
+
 @administrador
 def acta(request, pk):
     jugadores = list(Jugador.objects.filter(is_active=True, is_staff=False).defer("retrato").order_by("first_name", "username"))
@@ -353,14 +365,29 @@ def acta(request, pk):
                     diferencia = p.inicio - anterior
                     p.save(update_fields=["inicio"])
                     if diferencia and not p.publicado:
-                        p.ventanas.filter(cierra__gt=timezone.now()).update(
+                        p.ventanas.filter(Q(cierra__gt=timezone.now()) | Q(cierra__isnull=True)).update(
                             abre=F("abre") + diferencia, cierra=F("cierra") + diferencia)
                 elif tipo == "acta":
                     guardar_acta(p, request.POST, jugadores)
                 elif tipo == "ventana":
                     programar(p, request.POST)
-                elif tipo == "cerrar":
-                    p.ventanas.filter(tipo=request.POST.get("tipo")).update(cierra=timezone.now())
+                elif tipo in ("iniciar", "cerrar"):
+                    formulario = request.POST.get("tipo")
+                    if formulario not in dict(Ventana.TIPOS) or p.publicado:
+                        raise ValidationError("Este formulario no está disponible.")
+                    ahora = timezone.now()
+                    if tipo == "cerrar":
+                        p.ventanas.filter(tipo=formulario).filter(
+                            Q(cierra__isnull=True) | Q(cierra__gt=ahora)).update(cierra=ahora)
+                    else:
+                        motivo = requisito_inicio(p, formulario, ahora, p.plantel.filter(jugo=True).count())
+                        if motivo:
+                            raise ValidationError(motivo)
+                        ventana = p.ventanas.filter(tipo=formulario).first()
+                        if not ventana or not ventana.abierta:
+                            p.ventanas.update_or_create(tipo=formulario, defaults={
+                                "abre": ahora, "cierra": None if formulario == "voto" else p.inicio,
+                            })
                 elif tipo == "publicar":
                     if p.goles is None or not p.plantel.filter(jugo=True).exists() or timezone.now() < p.inicio:
                         raise ValidationError("Completa el acta de un partido disputado antes de publicar.")
@@ -374,7 +401,17 @@ def acta(request, pk):
         return redirect("acta", pk)
     p = get_object_or_404(Partido, pk=pk)
     participacion = {x.jugador_id: x for x in p.plantel.all()}
-    return render(request, "acta.html", {"p": p, "fecha": FechaJornada(instance=p), "horario": Horario(), "filas": [(j, participacion.get(j.pk)) for j in jugadores],
+    ventanas = {v.tipo: v for v in p.ventanas.all()}
+    formularios = []
+    ahora = timezone.now()
+    participantes = sum(fila.jugo for fila in participacion.values())
+    for tipo, nombre in Ventana.TIPOS:
+        ventana = ventanas.get(tipo)
+        abierta = bool(ventana and ventana.abierta)
+        programada = bool(ventana and ahora < ventana.abre and (ventana.cierra is None or ventana.abre < ventana.cierra))
+        formularios.append({"tipo": tipo, "nombre": nombre, "abierta": abierta, "programada": programada,
+                            "ventana": ventana, "motivo": requisito_inicio(p, tipo, ahora, participantes)})
+    return render(request, "acta.html", {"p": p, "fecha": FechaJornada(instance=p), "formularios": formularios, "filas": [(j, participacion.get(j.pk)) for j in jugadores],
                   "fotos": p.fotos.only("id").order_by("id")})
 
 

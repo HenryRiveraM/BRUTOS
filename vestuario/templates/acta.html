@@ -10,11 +10,24 @@
     <button>Guardar fecha y hora</button>
   </form>
 </details>
+<section class="bloque" id="formularios"><h2>Formularios</h2>{% if p.publicado %}<p>Jornada publicada. Las votaciones están cerradas.</p>{% else %}
+<div class="controles-jornada">
+{% for f in formularios %}
+<form method="post" class="control-formulario">
+  {% csrf_token %}<input type="hidden" name="tipo" value="{{ f.tipo }}">
+  <div><h3>{{ f.nombre }}</h3>
+    {% if f.abierta %}<p>Abierto{% if f.ventana.cierra %} hasta el {{ f.ventana.cierra|date:"d M · H:i" }}{% endif %}</p>
+    {% elif f.programada %}<p>Programado para el {{ f.ventana.abre|date:"d M · H:i" }}</p>
+    {% else %}<p>Cerrado{% if f.motivo %} · {{ f.motivo }}{% endif %}</p>{% endif %}
+  </div>
+  {% if f.abierta or f.programada %}<button class="secundario" name="accion" value="cerrar" aria-label="Cerrar {{ f.nombre }}">Cerrar</button>{% endif %}
+  {% if not f.abierta %}<button name="accion" value="iniciar" aria-label="Iniciar {{ f.nombre }}" {% if f.motivo %}disabled{% endif %}>Iniciar</button>{% endif %}
+</form>
+{% endfor %}
+</div>{% endif %}</section>
 <div class="dupla"><section class="bloque"><h2>Acta del partido</h2><form method="post" class="formulario">{% csrf_token %}<input type="hidden" name="accion" value="acta">
 <div class="dos"><label>Goles Bruto FC<input type="number" name="goles" min="0" max="99" required value="{{ p.goles|default_if_none:'' }}"></label><label>Goles rival<input type="number" name="recibidos" min="0" max="99" required value="{{ p.recibidos|default_if_none:'' }}"></label></div>
 {% for j, fila in filas %}<fieldset><legend>{{ j.nombre }}{% if fila.asiste == True %} · confirmó{% elif fila.asiste == False %} · ausente{% endif %}</legend><label class="check"><input type="checkbox" name="jugo_{{ j.pk }}" {% if fila.jugo %}checked{% endif %}>Jugó</label><div class="dos"><label>Goles<input type="number" name="g_{{ j.pk }}" min="0" max="99" value="{{ fila.goles|default:0 }}"></label><label>Asistencias<input type="number" name="a_{{ j.pk }}" min="0" max="99" value="{{ fila.asistencias|default:0 }}"></label></div></fieldset>{% endfor %}<button>Guardar acta</button></form></section>
-<div><section class="bloque"><h2>Formularios</h2>{% if p.publicado %}<p>Jornada publicada. Las votaciones están cerradas.</p>{% else %}
-<form method="post" class="formulario">{% csrf_token %}<input type="hidden" name="accion" value="ventana">{{ horario.as_p }}<p class="muted">Horario de Bolivia. Deja la apertura vacía para habilitarlo ahora.</p><button>Guardar horario</button></form>
-{% for v in p.ventanas.all %}<div class="elemento"><b>{{ v.get_tipo_display }}</b><p>{{ v.abre|date:"d M H:i" }} a {{ v.cierra|date:"d M H:i" }}</p><form method="post">{% csrf_token %}<input type="hidden" name="accion" value="cerrar"><input type="hidden" name="tipo" value="{{ v.tipo }}"><button class="secundario">Cerrar {{ v.get_tipo_display|lower }}</button></form></div>{% endfor %}{% endif %}</section>
+<div>
 {% if not p.publicado %}<section class="bloque"><h2>Publicar resultado</h2><p>{{ p.votos.count }} votaciones recibidas. Publicar cierra los formularios y actualiza las fichas y el ranking.</p><form method="post">{% csrf_token %}<button name="accion" value="publicar">Publicar jornada</button></form></section>{% endif %}</div></div>{% if fotos %}<section class="bloque"><h2>Moderar álbum</h2><div class="album">{% for foto in fotos %}<div><a href="{% url 'foto' foto.pk %}"><img src="{% url 'foto' foto.pk %}" alt="Foto {{ forloop.counter }}" loading="lazy"></a><form method="post" action="{% url 'accion' p.pk 'borrar-foto' %}">{% csrf_token %}<button name="foto_id" value="{{ foto.pk }}">Quitar foto</button></form></div>{% endfor %}</div></section>{% endif %}<a class="enlace" href="{% url 'eliminar_jornada' p.pk %}">Eliminar jornada…</a>
 {% endblock %}
