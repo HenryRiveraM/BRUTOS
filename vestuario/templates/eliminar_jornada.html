@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Eliminar jornada{% endblock %}
+{% block contenido %}
+<section class="bloque columna">
+  <h2>¿Eliminar la jornada contra {{ p.rival }}?</h2>
+  <p><b>{{ p.inicio|date:"d M Y · H:i" }}</b> · {{ p.cancha }}</p>
+  <p>Se borrarán definitivamente el acta, las convocatorias, las alineaciones, las votaciones, las fotos y el tablón de este partido.{% if p.publicado %} Sus puntos y premios también se quitarán del ranking y de las fichas.{% endif %}</p>
+  <form method="post" class="acciones">
+    {% csrf_token %}
+    <a class="enlace" href="{% url 'acta' p.pk %}">Cancelar</a>
+    <button>Eliminar definitivamente</button>
+  </form>
+</section>
+{% endblock %}

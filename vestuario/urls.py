@@ -22,5 +22,6 @@ urlpatterns = [
     path("vestuario/gestion/", v.gestion, name="gestion"),
     path("vestuario/gestion/invitar/", v.invitar, name="invitar"),
     path("vestuario/gestion/qr/<uuid:codigo>/", v.qr, name="qr"),
+    path("vestuario/gestion/<int:pk>/eliminar/", v.eliminar_jornada, name="eliminar_jornada"),
     path("vestuario/gestion/<int:pk>/", v.acta, name="acta"),
 ]

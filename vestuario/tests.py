@@ -139,3 +139,47 @@ class VestuarioTest(TestCase):
         self.client.force_login(segundo)
         self.accion("voto", {"elegido": primero.pk, f"nota_{primero.pk}": 9})
         self.assertFalse(Voto.objects.filter(autor=segundo).exists())
+
+    def test_admin_edita_fecha_en_hora_boliviana(self):
+        inicio = timezone.now().replace(second=0, microsecond=0) + timedelta(days=2)
+        self.p.inicio = inicio
+        self.p.save(update_fields=["inicio"])
+        ventana = Ventana.objects.create(partido=self.p, tipo="once", abre=inicio-timedelta(days=1), cierra=inicio)
+        cierre = inicio - timedelta(days=3)
+        cerrada = Ventana.objects.create(partido=self.p, tipo="lista", abre=cierre-timedelta(hours=1), cierra=cierre)
+        nueva = inicio + timedelta(days=1, hours=2)
+        datos = {"accion": "fecha", "inicio": timezone.localtime(nueva).strftime("%Y-%m-%dT%H:%M")}
+        self.client.force_login(self.jugadores[0])
+        self.assertEqual(self.configurar(**datos).status_code, 403)
+        self.client.force_login(self.admin)
+        self.assertContains(self.configurar(accion="fecha", inicio="incorrecta"), "Introduce una fecha")
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.inicio, inicio)
+        self.assertContains(self.configurar(**datos), datos["inicio"])
+        self.p.refresh_from_db()
+        ventana.refresh_from_db()
+        cerrada.refresh_from_db()
+        self.assertEqual(self.p.inicio, nueva)
+        self.assertEqual(ventana.abre, nueva - timedelta(days=1))
+        self.assertEqual(ventana.cierra, nueva)
+        self.assertEqual(cerrada.cierra, cierre)
+
+    def test_eliminacion_confirmada_y_limitada_a_la_jornada(self):
+        self.p.publicado = True
+        self.p.save(update_fields=["publicado"])
+        jugador = self.jugadores[0]
+        Participacion.objects.create(partido=self.p, jugador=jugador, jugo=True, goles=1)
+        otra = Partido.objects.create(rival="Otro rival", cancha="Central", inicio=timezone.now())
+        foto = Foto.objects.create(partido=self.p, autor=jugador, imagen=b"foto")
+        url = reverse("eliminar_jornada", args=[self.p.pk])
+        self.client.force_login(jugador)
+        self.assertEqual(self.client.post(url).status_code, 403)
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(url), "Eliminar definitivamente")
+        self.assertTrue(Partido.objects.filter(pk=self.p.pk).exists())
+        self.assertEqual(temporada()[0][jugador.pk].goles, 1)
+        self.assertRedirects(self.client.post(url), reverse("gestion"))
+        self.assertFalse(Partido.objects.filter(pk=self.p.pk).exists())
+        self.assertFalse(Foto.objects.filter(pk=foto.pk).exists())
+        self.assertTrue(Partido.objects.filter(pk=otra.pk).exists())
+        self.assertEqual(temporada()[0][jugador.pk].goles, 0)

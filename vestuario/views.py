@@ -12,15 +12,16 @@ from django.contrib.auth.views import LoginView
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import F
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .estadisticas import temporada
-from .forms import Alta, Horario, NuevaJornada, Perfil, imagen_web
+from .forms import Alta, FechaJornada, Horario, NuevaJornada, Perfil, imagen_web
 from .models import (Alineacion, Comentario, Foto, Invitacion, Jugador, Nota, Participacion,
                      Partido, Reaccion, Ventana, Voto)
 
@@ -344,7 +345,17 @@ def acta(request, pk):
             with transaction.atomic():
                 p = get_object_or_404(Partido.objects.select_for_update(), pk=pk)
                 tipo = request.POST.get("accion")
-                if tipo == "acta":
+                if tipo == "fecha":
+                    anterior = p.inicio
+                    form = FechaJornada(request.POST, instance=p)
+                    if not form.is_valid():
+                        raise ValidationError("Introduce una fecha y una hora válidas.")
+                    diferencia = p.inicio - anterior
+                    p.save(update_fields=["inicio"])
+                    if diferencia and not p.publicado:
+                        p.ventanas.filter(cierra__gt=timezone.now()).update(
+                            abre=F("abre") + diferencia, cierra=F("cierra") + diferencia)
+                elif tipo == "acta":
                     guardar_acta(p, request.POST, jugadores)
                 elif tipo == "ventana":
                     programar(p, request.POST)
@@ -363,5 +374,18 @@ def acta(request, pk):
         return redirect("acta", pk)
     p = get_object_or_404(Partido, pk=pk)
     participacion = {x.jugador_id: x for x in p.plantel.all()}
-    return render(request, "acta.html", {"p": p, "horario": Horario(), "filas": [(j, participacion.get(j.pk)) for j in jugadores],
+    return render(request, "acta.html", {"p": p, "fecha": FechaJornada(instance=p), "horario": Horario(), "filas": [(j, participacion.get(j.pk)) for j in jugadores],
                   "fotos": p.fotos.only("id").order_by("id")})
+
+
+@administrador
+@require_http_methods(["GET", "POST"])
+def eliminar_jornada(request, pk):
+    if request.method == "POST":
+        with transaction.atomic():
+            partido = get_object_or_404(Partido.objects.select_for_update(), pk=pk)
+            rival = partido.rival
+            partido.delete()
+        messages.success(request, f"Eliminaste la jornada contra {rival}.")
+        return redirect("gestion")
+    return render(request, "eliminar_jornada.html", {"p": get_object_or_404(Partido, pk=pk)})

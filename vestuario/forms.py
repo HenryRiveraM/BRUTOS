@@ -38,6 +38,11 @@ class NuevaJornada(forms.ModelForm):
         widgets = {"inicio": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"})}
 
 
+class FechaJornada(NuevaJornada):
+    class Meta(NuevaJornada.Meta):
+        fields = ["inicio"]
+
+
 class Horario(forms.Form):
     tipo = forms.ChoiceField(choices=Ventana.TIPOS, label="Formulario")
     abre = forms.DateTimeField(label="Abrir desde", required=False, widget=forms.DateTimeInput(attrs={"type": "datetime-local"}))
