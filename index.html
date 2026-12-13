@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191919">
+  <meta name="description" content="Bruto FC nació entre amigos. Conoce nuestra historia, nuestras camisetas y las ganas que tenemos de pasar de fase juntos.">
+  <title>Bruto FC · Amigos con garra</title>
+  <link rel="icon" href="assets/escudo-oscuro.webp">
+  <link rel="stylesheet" href="estilos.css">
+  <script defer src="club.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header id="inicio">
+    <a class="marca" href="#inicio" aria-label="Bruto FC, inicio"><img src="assets/escudo-claro.webp" alt="" width="42" height="42"><span>Bruto FC</span></a>
+    <nav aria-label="Navegación principal">
+      <a href="#club" aria-current="location">El club</a><a href="#historia">Historia</a><a href="#camisetas">Camisetas</a>
+    </nav>
+  </header>
+  <main id="contenido">
+    <section class="portada" id="club" aria-labelledby="titular">
+      <div class="portada-texto">
+        <p class="etiqueta ceja"><i class="rayas" aria-hidden="true"></i>Bruto Fútbol Club</p>
+        <h1 id="titular">Amigos<br>con garra<span>.</span></h1>
+        <p class="entrada">Nos juntó la amistad. Ahora compartimos camiseta y las ganas de pasar de fase.</p>
+        <a class="boton" href="#historia">Conoce nuestra historia <span aria-hidden="true">↓</span></a>
+        <div class="paleta etiqueta"><i aria-hidden="true"></i>Granate · Negro · Crema</div>
+      </div>
+      <figure class="foto-portada" aria-label="Detalles de nuestras camisetas">
+        <img id="detalle" width="800" height="900" src="assets/granate-detalle.webp" alt="Escudo BFC bordado sobre las rayas finas de la camiseta granate" fetchpriority="high">
+        <figcaption>
+          <div class="pie-foto" aria-live="polite" aria-atomic="true"><span class="contador" id="contador">01 / 02</span><span id="color">Camiseta granate</span></div>
+          <div class="controles" hidden><button type="button" aria-label="Ver camiseta anterior">←</button><button type="button" aria-label="Ver camiseta siguiente">→</button></div>
+        </figcaption>
+      </figure>
+    </section>
+    <section class="historia seccion" id="historia" aria-labelledby="titulo-historia">
+      <div class="rotulo etiqueta"><i class="rayas" aria-hidden="true"></i>Nuestra historia</div>
+      <div class="relato">
+        <h2 id="titulo-historia">Primero fuimos<br>amigos<span>.</span></h2>
+        <div class="prosa">
+          <p>Bruto FC nació porque un grupo de amigos quiso jugar junto. Si nos preguntan qué tal jugamos, la respuesta sincera es que muy bien, muy bien… tampoco.</p>
+          <p>Lo nuestro es la garra. Cuando a uno le sale mal un pase, tiene a sus amigos para ir a buscar la pelota. Queremos pasar de fase juntos y celebrarlo con los mismos amigos que estuvieron desde el principio.</p>
+        </div>
+      </div>
+    </section>
+    <section class="camisetas seccion" id="camisetas" aria-labelledby="titulo-camisetas">
+      <div class="rotulo etiqueta"><i class="rayas" aria-hidden="true"></i>Nuestras camisetas</div>
+      <h2 id="titulo-camisetas">Dos colores.<br>El mismo escudo<span>.</span></h2>
+      <div class="equipaciones">
+        <figure><img src="assets/granate.webp" alt="Vista frontal de la camiseta granate con cuello crema y escudo BFC" loading="lazy" width="798" height="900"><figcaption><i class="muestra granate" aria-hidden="true"></i>La granate</figcaption></figure>
+        <figure><img src="assets/negra.webp" alt="Vista frontal de la camiseta negra con rayas verticales crema y escudo BFC" loading="lazy" width="798" height="900"><figcaption><i class="muestra negra" aria-hidden="true"></i>La negra</figcaption></figure>
+      </div>
+    </section>
+  </main>
+  <footer><a class="marca" href="#inicio" aria-label="Bruto FC, inicio"><img src="assets/escudo-claro.webp" width="36" height="36" alt=""><span>Bruto FC</span></a><a class="volver" href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a></footer>
+</body>
+</html>
