@@ -104,3 +104,7 @@ footer { padding-block: 24px; }
   .marca img { width: 28px; height: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+nav .acceso { color: var(--crema); padding: 10px 14px; border: 1px solid #81766e; }
+@media (max-width: 580px) {
+  header nav a[href="#club"], header nav a[href="#camisetas"] { display: none; }
+}

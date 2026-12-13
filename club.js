@@ -20,7 +20,7 @@ anterior.addEventListener('click', () => cambiarCamiseta(-1));
 siguiente.addEventListener('click', () => cambiarCamiseta(1));
 controles.hidden = false;
 
-const enlaces = [...document.querySelectorAll('nav a')];
+const enlaces = [...document.querySelectorAll('nav a[href^="#"]')];
 const secciones = enlaces.map(enlace => document.querySelector(enlace.hash));
 const observador = new IntersectionObserver(() => {
   const actual = secciones.filter(seccion => seccion.getBoundingClientRect().top <= innerHeight * 0.45).pop() || secciones[0];

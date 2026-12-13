@@ -1,0 +1,351 @@
+from functools import wraps
+from hashlib import sha256
+from io import BytesIO
+from uuid import UUID
+
+import segno
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView
+from django.core.cache import cache
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.http import FileResponse, Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST
+
+from .estadisticas import temporada
+from .forms import Alta, Horario, NuevaJornada, Perfil, imagen_web
+from .models import (Alineacion, Comentario, Foto, Invitacion, Jugador, Nota, Participacion,
+                     Partido, Reaccion, Ventana, Voto)
+
+FORMACIONES = {5: ["1-2-1", "2-2"], 7: ["2-3-1", "3-2-1"], 8: ["3-3-1", "2-3-2"], 11: ["4-3-3", "4-4-2"]}
+
+
+def publico(request, archivo):
+    return FileResponse((settings.BASE_DIR / archivo).open("rb"))
+
+
+class Ingreso(LoginView):
+    template_name = "login.html"
+    redirect_authenticated_user = True
+
+    def post(self, request, *args, **kwargs):
+        nombre = request.POST.get("username", "").casefold()
+        self.clave = "ingreso:" + sha256(nombre.encode()).hexdigest()
+        if cache.get(self.clave, 0) >= 12:
+            return render(request, self.template_name, {"form": self.get_form(), "espera": True}, status=429)
+        return super().post(request, *args, **kwargs)
+
+    def form_invalid(self, form):
+        cache.add(self.clave, 0, 600)
+        cache.incr(self.clave)
+        return super().form_invalid(form)
+
+    def form_valid(self, form):
+        cache.delete(self.clave)
+        return super().form_valid(form)
+
+
+def administrador(vista):
+    @login_required
+    @wraps(vista)
+    def protegida(request, *args, **kwargs):
+        if not request.user.is_staff:
+            raise PermissionDenied
+        return vista(request, *args, **kwargs)
+    return protegida
+
+
+@never_cache
+def codigo_invitacion(request):
+    error = None
+    if request.method == "POST":
+        try:
+            codigo = UUID(request.POST.get("codigo", "").strip())
+            return redirect("alta", codigo)
+        except ValueError:
+            error = "Revisa el código que te compartió el administrador."
+    return render(request, "codigo.html", {"error": error})
+
+
+@never_cache
+@transaction.atomic
+def alta(request, codigo):
+    invitacion = get_object_or_404(Invitacion.objects.select_for_update(), codigo=codigo, usada=False, vence__gt=timezone.now())
+    form = Alta(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        jugador = form.save(commit=False)
+        jugador.is_staff = invitacion.administrador
+        jugador.save()
+        invitacion.usada = True
+        invitacion.save(update_fields=["usada"])
+        login(request, jugador)
+        return redirect("vestuario")
+    return render(request, "alta.html", {"form": form, "invitacion": invitacion})
+
+
+@login_required
+def inicio(request):
+    fichas, premios, _ = temporada()
+    pendientes = Partido.objects.filter(publicado=False).order_by("inicio")
+    siguiente = pendientes.filter(inicio__gte=timezone.now()).first() or pendientes.last()
+    ultima = Partido.objects.filter(publicado=True).first()
+    abiertas = Ventana.objects.filter(partido__publicado=False, abre__lte=timezone.now(), cierra__gt=timezone.now()).select_related("partido")
+    return render(request, "inicio.html", {"ficha": fichas[request.user.pk], "siguiente": siguiente, "ultima": ultima,
+                  "ganadores": premios.get(ultima.pk, []) if ultima else [], "abiertas": abiertas})
+
+
+@login_required
+def ranking(request):
+    fichas, _, _ = temporada()
+    return render(request, "ranking.html", {"cancha": sorted(fichas.values(), key=lambda f: -f.puntos),
+                                          "fantasy": sorted(fichas.values(), key=lambda f: -f.fantasy)})
+
+
+@login_required
+def ficha(request, pk):
+    fichas, _, _ = temporada()
+    if pk not in fichas:
+        raise Http404
+    return render(request, "ficha.html", {"ficha": fichas[pk]})
+
+
+@login_required
+def perfil(request):
+    form = Perfil(request.POST or None, request.FILES or None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        try:
+            if request.FILES.get("foto"):
+                request.user.retrato = imagen_web(request.FILES["foto"], 300)
+            form.save()
+            return redirect("ficha", request.user.pk)
+        except ValidationError as e:
+            form.add_error("foto", e)
+    return render(request, "simple.html", {"form": form, "titulo": "Editar mi ficha", "boton": "Guardar cambios"})
+
+
+@login_required
+def retrato(request, pk):
+    foto = get_object_or_404(Jugador.objects.only("retrato"), pk=pk).retrato
+    if not foto:
+        return redirect("/assets/escudo-oscuro.webp")
+    return HttpResponse(bytes(foto), content_type="image/webp")
+
+
+@login_required
+def jornadas(request):
+    return render(request, "jornadas.html", {"partidos": Partido.objects.all()})
+
+
+@login_required
+def jornada(request, pk):
+    p = get_object_or_404(Partido, pk=pk)
+    jugados = p.plantel.filter(jugo=True).select_related("jugador").defer("jugador__retrato").order_by("jugador__first_name")
+    jugadores = Jugador.objects.filter(is_active=True).defer("retrato").order_by("first_name", "username")
+    ventanas = {v.tipo: v for v in p.ventanas.all()}
+    asistencia = p.plantel.filter(jugador=request.user).first()
+    equipo = p.alineaciones.filter(autor=request.user).first()
+    puestos = equipo.puestos if equipo else []
+    datos = {"p": p, "ventanas": ventanas, "asistencia": asistencia, "companeros": jugados.exclude(jugador=request.user),
+             "votado": p.votos.filter(autor=request.user).exists(), "jugadores": jugadores, "equipo": equipo,
+             "puestos": puestos or [None] * p.formato, "formaciones": FORMACIONES[p.formato],
+             "comentarios": p.comentarios.select_related("autor").defer("autor__retrato").order_by("fecha"),
+             "fotos": p.fotos.only("id", "autor_id").order_by("id"), "reacciones": p.reacciones.count(),
+             "reaccion": p.reacciones.filter(autor=request.user).exists()}
+    if p.publicado:
+        fichas, premios, plantillas = temporada()
+        datos.update(ganadores=premios[pk], plantillas=plantillas[pk],
+                     resultados=[(f.jugador, fila) for f in fichas.values() for fila in f.historial if fila["partido"].pk == pk])
+    return render(request, "jornada.html", datos)
+
+
+def exigir_ventana(partido, tipo):
+    ventana = partido.ventanas.filter(tipo=tipo).first()
+    if not ventana or not ventana.abierta:
+        raise ValidationError("Este formulario está cerrado.")
+
+
+def entero(valor, minimo=0, maximo=99):
+    try:
+        numero = int(valor)
+    except (ValueError, TypeError):
+        numero = minimo - 1
+    if not minimo <= numero <= maximo:
+        raise ValidationError(f"Introduce un número entre {minimo} y {maximo}.")
+    return numero
+
+
+def guardar_voto(p, user, data):
+    exigir_ventana(p, "voto")
+    ids = set(p.plantel.filter(jugo=True).values_list("jugador_id", flat=True))
+    if user.pk not in ids:
+        raise PermissionDenied
+    ids.remove(user.pk)
+    if p.votos.filter(autor=user).exists():
+        raise ValidationError("Tu voto ya está guardado.")
+    elegido = entero(data.get("elegido"), 1, 2**63-1)
+    if elegido not in ids:
+        raise ValidationError("Elige a un compañero que haya jugado.")
+    notas = {pk: entero(data.get(f"nota_{pk}"), 1, 10) for pk in ids}
+    voto = Voto.objects.create(partido=p, autor=user, elegido_id=elegido)
+    Nota.objects.bulk_create([Nota(voto=voto, jugador_id=pk, valor=n) for pk, n in notas.items()])
+
+
+def guardar_equipo(p, user, data):
+    exigir_ventana(p, "once")
+    puestos = [entero(x, 1, 2**63-1) for x in data.getlist("puestos")]
+    capitan = entero(data.get("capitan"), 1, 2**63-1)
+    esquema = data.get("formacion")
+    if len(puestos) != p.formato or len(set(puestos)) != p.formato or capitan not in puestos:
+        raise ValidationError("Elige un jugador distinto por puesto y un capitán entre los titulares.")
+    if esquema not in FORMACIONES[p.formato] or Jugador.objects.filter(pk__in=puestos, is_active=True).count() != p.formato:
+        raise ValidationError("Revisa la formación y los jugadores.")
+    Alineacion.objects.update_or_create(partido=p, autor=user, defaults=dict(puestos=puestos, capitan_id=capitan, formacion=esquema))
+
+
+@login_required
+@require_POST
+def accion(request, pk, tipo):
+    try:
+        with transaction.atomic():
+            p = get_object_or_404(Partido.objects.select_for_update(), pk=pk)
+            user, data = request.user, request.POST
+            if tipo == "lista":
+                exigir_ventana(p, tipo)
+                if data.get("asiste") not in ("si", "no"):
+                    raise ValidationError("Elige tu disponibilidad.")
+                Participacion.objects.update_or_create(partido=p, jugador=user, defaults={"asiste": data["asiste"] == "si"})
+            elif tipo == "once":
+                guardar_equipo(p, user, data)
+            elif tipo == "voto":
+                guardar_voto(p, user, data)
+            elif tipo == "comentar":
+                texto = data.get("texto", "").strip()
+                if not 1 <= len(texto) <= 500:
+                    raise ValidationError("El comentario debe tener entre 1 y 500 caracteres.")
+                Comentario.objects.create(partido=p, autor=user, texto=texto)
+            elif tipo == "reaccion":
+                reaccion, nueva = Reaccion.objects.get_or_create(partido=p, autor=user)
+                if not nueva:
+                    reaccion.delete()
+            elif tipo == "foto":
+                if p.fotos.count() >= 20:
+                    raise ValidationError("Este álbum ya tiene 20 fotos.")
+                Foto.objects.create(autor=user, partido=p, imagen=imagen_web(request.FILES.get("foto")))
+            elif tipo == "borrar-foto":
+                foto = get_object_or_404(p.fotos, pk=entero(data.get("foto_id"), 1, 2**63-1))
+                if foto.autor_id != user.pk and not user.is_staff:
+                    raise PermissionDenied
+                foto.delete()
+            else:
+                raise Http404
+        messages.success(request, "Cambios guardados.")
+    except ValidationError as e:
+        messages.error(request, e.messages[0])
+    return redirect("jornada", pk)
+
+
+@login_required
+def foto(request, pk):
+    return HttpResponse(bytes(get_object_or_404(Foto, pk=pk).imagen), content_type="image/webp")
+
+
+@administrador
+def gestion(request):
+    form = NuevaJornada(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        return redirect("acta", form.save().pk)
+    return render(request, "gestion.html", {"form": form, "partidos": Partido.objects.all(),
+        "invitaciones": Invitacion.objects.filter(usada=False, administrador=False, vence__gt=timezone.now()).order_by("-pk")})
+
+
+@administrador
+@require_POST
+def invitar(request):
+    Invitacion.objects.create()
+    return redirect("gestion")
+
+
+@administrador
+def qr(request, codigo):
+    invitacion = get_object_or_404(Invitacion, codigo=codigo, usada=False, administrador=False, vence__gt=timezone.now())
+    url = request.build_absolute_uri(reverse("alta", args=[invitacion.codigo]))
+    png = BytesIO()
+    segno.make_qr(url).save(png, kind="png", scale=5)
+    return HttpResponse(png.getvalue(), content_type="image/png")
+
+
+def guardar_acta(p, data, jugadores):
+    goles = entero(data.get("goles"))
+    recibidos = entero(data.get("recibidos"))
+    previos = set(p.plantel.filter(jugo=True).values_list("jugador_id", flat=True))
+    elegidos = {j.pk for j in jugadores if data.get(f"jugo_{j.pk}")}
+    if previos != elegidos and (p.publicado or p.votos.exists()):
+        raise ValidationError("Con votos registrados solo puedes corregir el marcador, los goles y las asistencias.")
+    filas = []
+    for jugador in jugadores:
+        jugo = jugador.pk in elegidos
+        g = entero(data.get(f"g_{jugador.pk}") or 0)
+        a = entero(data.get(f"a_{jugador.pk}") or 0)
+        if not jugo and (g or a):
+            raise ValidationError("Marca como participante a quien tenga goles o asistencias.")
+        filas.append((jugador, jugo, g, a))
+    if sum(x[2] for x in filas) > goles or sum(x[3] for x in filas) > goles:
+        raise ValidationError("Revisa el marcador y los goles o asistencias asignados.")
+    for jugador, jugo, g, a in filas:
+        Participacion.objects.update_or_create(partido=p, jugador=jugador, defaults=dict(jugo=jugo, goles=g, asistencias=a))
+    p.goles, p.recibidos = goles, recibidos
+    p.save(update_fields=["goles", "recibidos"])
+
+
+def programar(p, data):
+    form = Horario(data)
+    if not form.is_valid():
+        raise ValidationError("Revisa el formulario y la hora de cierre.")
+    datos = form.cleaned_data
+    abre = datos["abre"] or timezone.now()
+    cierra = datos["cierra"]
+    tipo = datos["tipo"]
+    if p.publicado or abre >= cierra or cierra <= timezone.now():
+        raise ValidationError("La ventana debe cerrar en el futuro y después de la apertura.")
+    if tipo in ("lista", "once") and cierra > p.inicio:
+        raise ValidationError("La convocatoria y las alineaciones deben cerrar antes del inicio o a la hora del partido.")
+    if tipo == "voto" and (abre < p.inicio or p.goles is None or p.plantel.filter(jugo=True).count() < 2):
+        raise ValidationError("Para votar, registra el marcador, al menos dos participantes y una apertura posterior al inicio.")
+    Ventana.objects.update_or_create(partido=p, tipo=tipo, defaults={"abre": abre, "cierra": cierra})
+
+
+@administrador
+def acta(request, pk):
+    jugadores = list(Jugador.objects.filter(is_active=True).defer("retrato").order_by("first_name", "username"))
+    if request.method == "POST":
+        try:
+            with transaction.atomic():
+                p = get_object_or_404(Partido.objects.select_for_update(), pk=pk)
+                tipo = request.POST.get("accion")
+                if tipo == "acta":
+                    guardar_acta(p, request.POST, jugadores)
+                elif tipo == "ventana":
+                    programar(p, request.POST)
+                elif tipo == "cerrar":
+                    p.ventanas.filter(tipo=request.POST.get("tipo")).update(cierra=timezone.now())
+                elif tipo == "publicar":
+                    if p.goles is None or not p.plantel.filter(jugo=True).exists() or timezone.now() < p.inicio:
+                        raise ValidationError("Completa el acta de un partido disputado antes de publicar.")
+                    p.publicado = True
+                    p.save(update_fields=["publicado"])
+                else:
+                    raise Http404
+            messages.success(request, "Jornada actualizada.")
+        except ValidationError as e:
+            messages.error(request, e.messages[0])
+        return redirect("acta", pk)
+    p = get_object_or_404(Partido, pk=pk)
+    participacion = {x.jugador_id: x for x in p.plantel.all()}
+    return render(request, "acta.html", {"p": p, "horario": Horario(), "filas": [(j, participacion.get(j.pk)) for j in jugadores]})

@@ -1,0 +1,119 @@
+from datetime import timedelta
+from io import BytesIO
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+from PIL import Image
+
+from .estadisticas import temporada
+from .models import Alineacion, Foto, Invitacion, Jugador, Participacion, Partido, Ventana, Voto
+
+
+@override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
+class VestuarioTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.jugadores = [Jugador.objects.create_user(f"bfc{i}", password="test-pass", first_name=f"Jugador {i}", is_staff=i == 0) for i in range(5)]
+        cls.admin = cls.jugadores[0]
+        cls.p = Partido.objects.create(rival="Los del Sur", cancha="Cancha central", inicio=timezone.now() - timedelta(hours=2), formato=5)
+
+    def accion(self, tipo, data=None):
+        return self.client.post(reverse("accion", args=[self.p.pk, tipo]), data or {}, follow=True)
+
+    def configurar(self, **data):
+        return self.client.post(reverse("acta", args=[self.p.pk]), data, follow=True)
+
+    def test_recorrido_completo(self):
+        self.client.force_login(self.admin)
+        self.p.inicio += timedelta(days=1)
+        self.p.save()
+        for tipo in ("lista", "once"):
+            self.configurar(accion="ventana", tipo=tipo, cierra=self.p.inicio.isoformat())
+        self.accion("lista", {"asiste": "si"})
+        self.assertTrue(self.p.plantel.get(jugador=self.admin).asiste)
+        ids = [j.pk for j in self.jugadores]
+        equipo = dict(formacion="2-2", capitan=ids[0], puestos=ids)
+        self.accion("once", equipo)
+        self.assertEqual(Alineacion.objects.get().puestos, ids)
+        self.accion("once", {**equipo, "puestos": [ids[0]] * 5})
+        self.assertEqual(Alineacion.objects.get().puestos, ids)
+        self.configurar(accion="cerrar", tipo="once")
+        self.accion("once", {**equipo, "capitan": ids[1]})
+        self.assertEqual(Alineacion.objects.get().capitan_id, ids[0])
+
+        self.p.inicio -= timedelta(days=1)
+        self.p.save()
+        acta = {"goles": 2, "recibidos": 1, **{f"jugo_{pk}": "on" for pk in ids}, f"g_{ids[0]}": 2}
+        self.configurar(accion="acta", **acta)
+        self.configurar(accion="ventana", tipo="voto", cierra=(timezone.now() + timedelta(hours=6)).isoformat())
+        for j in self.jugadores:
+            self.client.force_login(j)
+            data = {f"nota_{pk}": 8 for pk in ids if pk != j.pk}
+            self.accion("voto", {**data, "elegido": j.pk})
+            self.assertFalse(Voto.objects.filter(autor=j).exists())
+            data["elegido"] = ids[1] if j == self.admin else ids[0]
+            self.accion("voto", data)
+            self.accion("voto", data)
+            self.assertEqual(Voto.objects.filter(autor=j).count(), 1)
+        self.assertFalse(temporada()[1])
+        self.client.force_login(self.admin)
+        self.configurar(accion="publicar")
+        fichas, premios, equipos = temporada()
+        self.assertEqual(premios[self.p.pk], [self.admin])
+        self.assertEqual(fichas[ids[0]].puntos, 18)
+        self.assertEqual(equipos[self.p.pk][0][1], 72)
+        self.configurar(accion="acta", **{**acta, "goles": 1, f"g_{ids[0]}": 1})
+        self.assertEqual(temporada()[0][ids[0]].puntos, 15)
+        for nombre, args in [("ranking", []), ("vestuario", []), ("jornadas", []), ("jornada", [self.p.pk]), ("ficha", [ids[0]]), ("perfil", []), ("gestion", []), ("acta", [self.p.pk])]:
+            self.assertEqual(self.client.get(reverse(nombre, args=args)).status_code, 200)
+        self.assertContains(self.client.get(reverse("jornada", args=[self.p.pk])), "Resultado final")
+
+    def test_invitacion_y_permisos(self):
+        self.assertEqual(self.client.get(reverse("vestuario")).status_code, 302)
+        i = Invitacion.objects.create()
+        url = reverse("alta", args=[i.codigo])
+        datos = {"username": "pata", "first_name": "Pata", "password1": "Una-clave-super-532!", "password2": "Una-clave-super-532!", "is_staff": True}
+        self.assertRedirects(self.client.post(url, datos), reverse("vestuario"))
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertFalse(Jugador.objects.get(username="pata").is_staff)
+        self.assertEqual(self.client.post(reverse("invitar")).status_code, 403)
+        self.assertEqual(self.configurar(accion="publicar").status_code, 403)
+        self.accion("voto", {"elegido": self.admin.pk})
+        self.assertFalse(Voto.objects.exists())
+
+    def test_album_y_tablon(self):
+        self.client.force_login(self.jugadores[1])
+        img = BytesIO()
+        Image.new("RGB", (10, 10)).save(img, format="PNG")
+        self.accion("foto", {"foto": SimpleUploadedFile("test.png", img.getvalue())})
+        foto = Foto.objects.get()
+        url = reverse("foto", args=[foto.pk])
+        self.assertEqual(self.client.get(url)["Content-Type"], "image/webp")
+        self.accion("comentar", {"texto": "¡Vamos equipo!"})
+        self.assertEqual(self.p.comentarios.get().texto, "¡Vamos equipo!")
+        self.accion("reaccion")
+        self.assertEqual(self.p.reacciones.count(), 1)
+        self.client.logout()
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(self.jugadores[2])
+        self.assertEqual(self.accion("borrar-foto", {"foto_id": foto.pk}).status_code, 403)
+        self.client.force_login(self.admin)
+        self.accion("borrar-foto", {"foto_id": foto.pk})
+        self.assertFalse(Foto.objects.exists())
+
+    def test_plazos_y_elegibilidad(self):
+        self.client.force_login(self.admin)
+        self.configurar(accion="ventana", tipo="voto", cierra=(timezone.now() + timedelta(hours=1)).isoformat())
+        self.assertFalse(self.p.ventanas.exists())
+        for j in self.jugadores[:2]:
+            Participacion.objects.create(partido=self.p, jugador=j, jugo=True)
+        ventana = Ventana.objects.create(partido=self.p, tipo="voto", abre=timezone.now() - timedelta(hours=1), cierra=timezone.now() + timedelta(hours=1))
+        self.client.force_login(self.jugadores[2])
+        self.assertEqual(self.accion("voto", {"elegido": self.admin.pk}).status_code, 403)
+        ventana.cierra = timezone.now()
+        ventana.save()
+        self.client.force_login(self.jugadores[1])
+        self.accion("voto", {"elegido": self.admin.pk, f"nota_{self.admin.pk}": 9})
+        self.assertFalse(Voto.objects.exists())

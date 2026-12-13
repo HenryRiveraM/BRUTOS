@@ -1,0 +1,126 @@
+import uuid
+from datetime import timedelta
+
+from django.contrib.auth.models import AbstractUser
+from django.db import models
+from django.utils import timezone
+
+
+class Jugador(AbstractUser):
+    POSICIONES = [(p, p) for p in ("Arquero", "Defensa", "Medio", "Delantero")]
+    posicion = models.CharField(max_length=12, choices=POSICIONES, blank=True)
+    dorsal = models.PositiveSmallIntegerField(null=True, blank=True)
+    retrato = models.BinaryField(null=True)
+
+    @property
+    def nombre(self):
+        return self.first_name or self.username
+
+    def __str__(self):
+        return self.nombre
+
+
+def en_una_semana():
+    return timezone.now() + timedelta(days=7)
+
+
+class Invitacion(models.Model):
+    codigo = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    vence = models.DateTimeField(default=en_una_semana)
+    usada = models.BooleanField(default=False)
+    administrador = models.BooleanField(default=False)
+
+
+class Partido(models.Model):
+    rival = models.CharField(max_length=80)
+    cancha = models.CharField(max_length=100)
+    inicio = models.DateTimeField()
+    formato = models.PositiveSmallIntegerField(choices=[(x, str(x)) for x in (5, 7, 8, 11)], default=7)
+    goles = models.PositiveSmallIntegerField(null=True)
+    recibidos = models.PositiveSmallIntegerField(null=True)
+    publicado = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-inicio", "-id"]
+
+    def __str__(self):
+        return f"Bruto FC · {self.rival}"
+
+
+class Ventana(models.Model):
+    TIPOS = [("lista", "Convocatoria"), ("once", "Alineaciones"), ("voto", "Votación")]
+    partido = models.ForeignKey(Partido, on_delete=models.CASCADE, related_name="ventanas")
+    tipo = models.CharField(max_length=5, choices=TIPOS)
+    abre = models.DateTimeField()
+    cierra = models.DateTimeField()
+
+    class Meta:
+        unique_together = ("partido", "tipo")
+
+    @property
+    def abierta(self):
+        return not self.partido.publicado and self.abre <= timezone.now() < self.cierra
+
+
+class Participacion(models.Model):
+    partido = models.ForeignKey(Partido, on_delete=models.CASCADE, related_name="plantel")
+    jugador = models.ForeignKey(Jugador, on_delete=models.PROTECT)
+    asiste = models.BooleanField(null=True)
+    jugo = models.BooleanField(default=False)
+    goles = models.PositiveSmallIntegerField(default=0)
+    asistencias = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        unique_together = ("partido", "jugador")
+
+
+class Voto(models.Model):
+    partido = models.ForeignKey(Partido, on_delete=models.CASCADE, related_name="votos")
+    autor = models.ForeignKey(Jugador, on_delete=models.PROTECT, related_name="+")
+    elegido = models.ForeignKey(Jugador, on_delete=models.PROTECT, related_name="nominaciones")
+
+    class Meta:
+        unique_together = ("partido", "autor")
+        constraints = [models.CheckConstraint(condition=~models.Q(autor=models.F("elegido")), name="vota_a_un_companero")]
+
+
+class Nota(models.Model):
+    voto = models.ForeignKey(Voto, on_delete=models.CASCADE, related_name="notas")
+    jugador = models.ForeignKey(Jugador, on_delete=models.PROTECT)
+    valor = models.PositiveSmallIntegerField()
+
+    class Meta:
+        unique_together = ("voto", "jugador")
+        constraints = [models.CheckConstraint(condition=models.Q(valor__range=(1, 10)), name="nota_de_uno_a_diez")]
+
+
+class Alineacion(models.Model):
+    partido = models.ForeignKey(Partido, on_delete=models.CASCADE, related_name="alineaciones")
+    autor = models.ForeignKey(Jugador, on_delete=models.PROTECT)
+    formacion = models.CharField(max_length=12)
+    capitan = models.ForeignKey(Jugador, on_delete=models.PROTECT, related_name="+")
+    # En orden de la cancha, empezando por el arco.
+    puestos = models.JSONField(default=list)
+
+    class Meta:
+        unique_together = ("partido", "autor")
+
+
+class Foto(models.Model):
+    partido = models.ForeignKey(Partido, on_delete=models.CASCADE, related_name="fotos")
+    autor = models.ForeignKey(Jugador, on_delete=models.PROTECT)
+    imagen = models.BinaryField()
+
+
+class Comentario(models.Model):
+    partido = models.ForeignKey(Partido, on_delete=models.CASCADE, related_name="comentarios")
+    autor = models.ForeignKey(Jugador, on_delete=models.PROTECT)
+    texto = models.CharField(max_length=500)
+    fecha = models.DateTimeField(auto_now_add=True)
+
+
+class Reaccion(models.Model):
+    partido = models.ForeignKey(Partido, on_delete=models.CASCADE, related_name="reacciones")
+    autor = models.ForeignKey(Jugador, on_delete=models.CASCADE)
+    class Meta:
+        unique_together = ("partido", "autor")

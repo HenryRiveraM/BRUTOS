@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block contenido %}<div class="columna"><h1>{{ titulo }}<span>.</span></h1>
+<form method="post" enctype="multipart/form-data" class="formulario">{% csrf_token %}{{ form.as_p }}<button>{{ boton }}</button></form></div>{% endblock %}

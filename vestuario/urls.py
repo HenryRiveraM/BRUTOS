@@ -1,0 +1,26 @@
+from django.contrib.auth.views import LogoutView
+from django.urls import path
+from . import views as v
+
+urlpatterns = [
+    path("", v.publico, {"archivo": "index.html"}, name="club"),
+    path("club.js", v.publico, {"archivo": "club.js"}),
+    path("estilos.css", v.publico, {"archivo": "estilos.css"}),
+    path("entrar/", v.Ingreso.as_view(), name="entrar"),
+    path("salir/", LogoutView.as_view(), name="salir"),
+    path("unirse/", v.codigo_invitacion, name="codigo"),
+    path("unirse/<uuid:codigo>/", v.alta, name="alta"),
+    path("vestuario/", v.inicio, name="vestuario"),
+    path("vestuario/jornadas/", v.jornadas, name="jornadas"),
+    path("vestuario/jornada/<int:pk>/", v.jornada, name="jornada"),
+    path("vestuario/jornada/<int:pk>/<slug:tipo>/", v.accion, name="accion"),
+    path("vestuario/ranking/", v.ranking, name="ranking"),
+    path("vestuario/ficha/<int:pk>/", v.ficha, name="ficha"),
+    path("vestuario/perfil/", v.perfil, name="perfil"),
+    path("vestuario/retrato/<int:pk>/", v.retrato, name="retrato"),
+    path("vestuario/foto/<int:pk>/", v.foto, name="foto"),
+    path("vestuario/gestion/", v.gestion, name="gestion"),
+    path("vestuario/gestion/invitar/", v.invitar, name="invitar"),
+    path("vestuario/gestion/qr/<uuid:codigo>/", v.qr, name="qr"),
+    path("vestuario/gestion/<int:pk>/", v.acta, name="acta"),
+]

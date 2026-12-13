@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: bruto-fc
+    runtime: python
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && gunicorn vestuario.wsgi:application --workers 1 --threads 3 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: BRUTO_PRODUCTION
+        value: "1"
+      - key: PYTHON_VERSION
+        value: 3.12.12
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
