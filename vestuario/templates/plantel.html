@@ -4,6 +4,7 @@
 <p class="etiqueta"><i class="rayas"></i>Bruto FC · Fútbol 7</p>
 <h1>Nuestro plantel<span>.</span></h1>
 <p>{{ tarjetas|length }} jugadores · {{ total }} jornada{{ total|pluralize }} publicada{{ total|pluralize }}</p>
+<a class="bot abrir-pizarra" href="{% url 'pizarra' %}">Armar alineaciones de fútbol 7 →</a>
 <div class="plantel">
   {% for t in tarjetas %}
     <article class="polera">

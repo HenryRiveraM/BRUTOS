@@ -21,12 +21,12 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .estadisticas import temporada
-from .plantel import resumen_plantel
+from .plantel import POLERAS, resumen_plantel
 from .forms import Alta, FechaJornada, Horario, NuevaJornada, Perfil, imagen_web
 from .models import (Alineacion, Comentario, Foto, Invitacion, Jugador, Nota, Participacion,
                      Partido, Reaccion, Ventana, Voto)
 
-FORMACIONES = {5: ["1-2-1", "2-2"], 7: ["2-3-1", "3-2-1"], 8: ["3-3-1", "2-3-2"], 11: ["4-3-3", "4-4-2"]}
+FORMACIONES = {5: ["1-2-1", "2-2"], 7: ["2-3-1", "3-2-1", "2-2-2", "3-1-2", "1-3-2", "2-1-2-1"], 8: ["3-3-1", "2-3-2"], 11: ["4-3-3", "4-4-2"]}
 
 
 def publico(request, archivo):
@@ -125,6 +125,16 @@ def plantel(request):
     return render(request, "plantel.html", {"tarjetas": tarjetas, "total": total})
 
 
+@login_required
+def pizarra(request):
+    jugadores = [{"pk": dorsal, "nombre": nombre, "polera": indice}
+                 for indice, (dorsal, nombre, _) in enumerate(POLERAS)]
+    return render(request, "pizarra.html", {
+        "jugadores": jugadores, "formaciones": FORMACIONES[7],
+        "puestos": [77, 2, 6, 7, 16, 11, 9], "practica": True,
+    })
+
+
 @solo_jugador
 def ranking(request):
     fichas, _, _ = temporada()
@@ -182,6 +192,12 @@ def jornada(request, pk):
              "comentarios": p.comentarios.select_related("autor").defer("autor__retrato").order_by("fecha"),
              "fotos": p.fotos.only("id", "autor_id").order_by("id"), "reacciones": p.reacciones.count(),
              "reaccion": p.reacciones.filter(autor=request.user).exists()}
+    if p.formato == 7 and (equipo or ("once" in ventanas and ventanas["once"].abierta)):
+        por_nombre = {n.casefold(): i for i, (_, nombre, alias) in enumerate(POLERAS)
+                      for n in (nombre, alias) if n}
+        por_dorsal = {d: i for i, (d, _, _) in enumerate(POLERAS)}
+        for jugador in jugadores:
+            jugador.polera = por_nombre.get(jugador.nombre.strip().casefold(), por_dorsal.get(jugador.dorsal, -1))
     if p.publicado:
         fichas, premios, plantillas = temporada()
         datos.update(ganadores=premios[pk], plantillas=plantillas[pk],
