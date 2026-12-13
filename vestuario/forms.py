@@ -45,8 +45,8 @@ class Horario(forms.Form):
 
 
 def imagen_web(archivo, lado=1024):
-    if not archivo or archivo.size > 6 * 1024 * 1024:
-        raise ValidationError("Elige una foto de hasta 6 MB.")
+    if not archivo or archivo.size > 4 * 1024 * 1024:
+        raise ValidationError("Elige una foto de hasta 4 MB.")
     try:
         with Image.open(archivo, formats=("JPEG", "PNG", "WEBP")) as original:
             if original.width * original.height > 24_000_000:

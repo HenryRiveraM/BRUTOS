@@ -8,7 +8,7 @@
 <header><a class="marca" href="/"><img src="/assets/escudo-claro.webp" width="38" height="38" alt="">Bruto FC</a>
 <div class="acciones">{% if user.is_authenticated %}{% if user.is_staff %}<a href="{% url 'gestion' %}">Administrar</a>{% endif %}
 <form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="salir">Salir</button></form>{% else %}<a href="/">Volver al club ↗</a>{% endif %}</div></header>
-{% if user.is_authenticated %}<nav class="banda" aria-label="Vestuario">
+{% if user.is_authenticated and not user.is_staff %}<nav class="banda" aria-label="Vestuario">
 <a href="{% url 'vestuario' %}" {% if request.resolver_match.url_name == 'vestuario' %}aria-current="page"{% endif %}>Inicio</a>
 <a href="{% url 'jornadas' %}" {% if request.resolver_match.url_name == 'jornadas' or request.resolver_match.url_name == 'jornada' %}aria-current="page"{% endif %}>Jornadas</a>
 <a href="{% url 'ranking' %}" {% if request.resolver_match.url_name == 'ranking' %}aria-current="page"{% endif %}>Ranking</a>

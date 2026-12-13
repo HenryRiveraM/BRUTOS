@@ -6,3 +6,4 @@ __pycache__/
 .local/
 static-build/
 .DS_Store
+.vercel/

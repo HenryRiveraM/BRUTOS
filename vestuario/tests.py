@@ -15,8 +15,8 @@ from .models import Alineacion, Foto, Invitacion, Jugador, Participacion, Partid
 class VestuarioTest(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.jugadores = [Jugador.objects.create_user(f"bfc{i}", password="test-pass", first_name=f"Jugador {i}", is_staff=i == 0) for i in range(5)]
-        cls.admin = cls.jugadores[0]
+        cls.jugadores = [Jugador.objects.create_user(f"bfc{i}", password="test-pass", first_name=f"Jugador {i}", is_staff=False) for i in range(5)]
+        cls.admin = Jugador.objects.create_user("admin", is_staff=True)
         cls.p = Partido.objects.create(rival="Los del Sur", cancha="Cancha central", inicio=timezone.now() - timedelta(hours=2), formato=5)
 
     def accion(self, tipo, data=None):
@@ -31,20 +31,24 @@ class VestuarioTest(TestCase):
         self.p.save()
         for tipo in ("lista", "once"):
             self.configurar(accion="ventana", tipo=tipo, cierra=self.p.inicio.isoformat())
+        self.client.force_login(self.jugadores[0])
         self.accion("lista", {"asiste": "si"})
-        self.assertTrue(self.p.plantel.get(jugador=self.admin).asiste)
+        self.assertTrue(self.p.plantel.get(jugador=self.jugadores[0]).asiste)
         ids = [j.pk for j in self.jugadores]
         equipo = dict(formacion="2-2", capitan=ids[0], puestos=ids)
         self.accion("once", equipo)
         self.assertEqual(Alineacion.objects.get().puestos, ids)
         self.accion("once", {**equipo, "puestos": [ids[0]] * 5})
         self.assertEqual(Alineacion.objects.get().puestos, ids)
+        self.client.force_login(self.admin)
         self.configurar(accion="cerrar", tipo="once")
+        self.client.force_login(self.jugadores[0])
         self.accion("once", {**equipo, "capitan": ids[1]})
         self.assertEqual(Alineacion.objects.get().capitan_id, ids[0])
 
         self.p.inicio -= timedelta(days=1)
         self.p.save()
+        self.client.force_login(self.admin)
         acta = {"goles": 2, "recibidos": 1, **{f"jugo_{pk}": "on" for pk in ids}, f"g_{ids[0]}": 2}
         self.configurar(accion="acta", **acta)
         self.configurar(accion="ventana", tipo="voto", cierra=(timezone.now() + timedelta(hours=6)).isoformat())
@@ -53,7 +57,7 @@ class VestuarioTest(TestCase):
             data = {f"nota_{pk}": 8 for pk in ids if pk != j.pk}
             self.accion("voto", {**data, "elegido": j.pk})
             self.assertFalse(Voto.objects.filter(autor=j).exists())
-            data["elegido"] = ids[1] if j == self.admin else ids[0]
+            data["elegido"] = ids[1] if j == self.jugadores[0] else ids[0]
             self.accion("voto", data)
             self.accion("voto", data)
             self.assertEqual(Voto.objects.filter(autor=j).count(), 1)
@@ -61,12 +65,17 @@ class VestuarioTest(TestCase):
         self.client.force_login(self.admin)
         self.configurar(accion="publicar")
         fichas, premios, equipos = temporada()
-        self.assertEqual(premios[self.p.pk], [self.admin])
+        self.assertEqual(premios[self.p.pk], [self.jugadores[0]])
         self.assertEqual(fichas[ids[0]].puntos, 18)
         self.assertEqual(equipos[self.p.pk][0][1], 72)
         self.configurar(accion="acta", **{**acta, "goles": 1, f"g_{ids[0]}": 1})
         self.assertEqual(temporada()[0][ids[0]].puntos, 15)
-        for nombre, args in [("ranking", []), ("vestuario", []), ("jornadas", []), ("jornada", [self.p.pk]), ("ficha", [ids[0]]), ("perfil", []), ("gestion", []), ("acta", [self.p.pk])]:
+        self.assertRedirects(self.client.get(reverse("vestuario")), reverse("gestion"))
+        self.assertEqual(self.accion("lista", {"asiste": "si"}).status_code, 403)
+        for nombre in ("ranking", "perfil", "jornadas"):
+            self.assertEqual(self.client.get(reverse(nombre)).status_code, 403)
+        self.client.force_login(self.jugadores[0])
+        for nombre, args in [("ranking", []), ("vestuario", []), ("jornadas", []), ("jornada", [self.p.pk]), ("ficha", [ids[0]]), ("perfil", [])]:
             self.assertEqual(self.client.get(reverse(nombre, args=args)).status_code, 200)
         self.assertContains(self.client.get(reverse("jornada", args=[self.p.pk])), "Resultado final")
 

@@ -1,0 +1,5 @@
+.venv/
+.local/
+static-build/
+**/__pycache__/
+*.sqlite3*

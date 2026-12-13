@@ -22,7 +22,7 @@ class Ficha:
 
 
 def temporada():
-    fichas = {j.pk: Ficha(j) for j in Jugador.objects.defer("retrato").order_by("first_name", "username")}
+    fichas = {j.pk: Ficha(j) for j in Jugador.objects.filter(is_staff=False).defer("retrato").order_by("first_name", "username")}
     premios = {}
     plantillas = {}
     partidos = Partido.objects.filter(publicado=True).prefetch_related("plantel", "votos__notas", "alineaciones")
@@ -30,7 +30,10 @@ def temporada():
         notas = defaultdict(list)
         nominados = Counter()
         for voto in partido.votos.all():
-            nominados[voto.elegido_id] += 1
+            if voto.autor_id not in fichas:
+                continue
+            if voto.elegido_id in fichas:
+                nominados[voto.elegido_id] += 1
             for nota in voto.notas.all():
                 notas[nota.jugador_id].append(nota.valor)
         medias = {pk: mean(valores) for pk, valores in notas.items() if len(valores) >= 3}
@@ -39,7 +42,7 @@ def temporada():
         premios[partido.pk] = [fichas[pk].jugador for pk in ganadores]
         puntos = {}
         for p in partido.plantel.all():
-            if not p.jugo:
+            if not p.jugo or p.jugador_id not in fichas:
                 continue
             ficha = fichas[p.jugador_id]
             nota = medias.get(p.jugador_id)
@@ -53,9 +56,11 @@ def temporada():
             ficha.historial.append(dict(partido=partido, puntos=total, nota=nota, premio=premio, goles=p.goles, asistencias=p.asistencias))
         plantillas[partido.pk] = []
         for equipo in partido.alineaciones.all():
+            if equipo.autor_id not in fichas:
+                continue
             total = sum(puntos.get(pk, 0) for pk in equipo.puestos) + puntos.get(equipo.capitan_id, 0)
             fichas[equipo.autor_id].fantasy += total
-            titulares = [(fichas[pk].jugador, pk == equipo.capitan_id) for pk in equipo.puestos]
+            titulares = [(fichas[pk].jugador, pk == equipo.capitan_id) for pk in equipo.puestos if pk in fichas]
             plantillas[partido.pk].append((fichas[equipo.autor_id].jugador, total, titulares))
         plantillas[partido.pk].sort(key=lambda fila: -fila[1])
     return fichas, premios, plantillas

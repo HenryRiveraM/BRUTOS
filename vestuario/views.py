@@ -35,6 +35,9 @@ class Ingreso(LoginView):
     template_name = "login.html"
     redirect_authenticated_user = True
 
+    def get_default_redirect_url(self):
+        return reverse("gestion") if self.request.user.is_staff else super().get_default_redirect_url()
+
     def post(self, request, *args, **kwargs):
         nombre = request.POST.get("username", "").casefold()
         self.clave = "ingreso:" + sha256(nombre.encode()).hexdigest()
@@ -50,6 +53,16 @@ class Ingreso(LoginView):
     def form_valid(self, form):
         cache.delete(self.clave)
         return super().form_valid(form)
+
+
+def solo_jugador(vista):
+    @login_required
+    @wraps(vista)
+    def protegida(request, *args, **kwargs):
+        if request.user.is_staff:
+            raise PermissionDenied
+        return vista(request, *args, **kwargs)
+    return protegida
 
 
 def administrador(vista):
@@ -86,12 +99,14 @@ def alta(request, codigo):
         invitacion.usada = True
         invitacion.save(update_fields=["usada"])
         login(request, jugador)
-        return redirect("vestuario")
+        return redirect("gestion" if jugador.is_staff else "vestuario")
     return render(request, "alta.html", {"form": form, "invitacion": invitacion})
 
 
 @login_required
 def inicio(request):
+    if request.user.is_staff:
+        return redirect("gestion")
     fichas, premios, _ = temporada()
     pendientes = Partido.objects.filter(publicado=False).order_by("inicio")
     siguiente = pendientes.filter(inicio__gte=timezone.now()).first() or pendientes.last()
@@ -101,14 +116,14 @@ def inicio(request):
                   "ganadores": premios.get(ultima.pk, []) if ultima else [], "abiertas": abiertas})
 
 
-@login_required
+@solo_jugador
 def ranking(request):
     fichas, _, _ = temporada()
     return render(request, "ranking.html", {"cancha": sorted(fichas.values(), key=lambda f: -f.puntos),
                                           "fantasy": sorted(fichas.values(), key=lambda f: -f.fantasy)})
 
 
-@login_required
+@solo_jugador
 def ficha(request, pk):
     fichas, _, _ = temporada()
     if pk not in fichas:
@@ -116,7 +131,7 @@ def ficha(request, pk):
     return render(request, "ficha.html", {"ficha": fichas[pk]})
 
 
-@login_required
+@solo_jugador
 def perfil(request):
     form = Perfil(request.POST or None, request.FILES or None, instance=request.user)
     if request.method == "POST" and form.is_valid():
@@ -130,7 +145,7 @@ def perfil(request):
     return render(request, "simple.html", {"form": form, "titulo": "Editar mi ficha", "boton": "Guardar cambios"})
 
 
-@login_required
+@solo_jugador
 def retrato(request, pk):
     foto = get_object_or_404(Jugador.objects.only("retrato"), pk=pk).retrato
     if not foto:
@@ -138,16 +153,16 @@ def retrato(request, pk):
     return HttpResponse(bytes(foto), content_type="image/webp")
 
 
-@login_required
+@solo_jugador
 def jornadas(request):
     return render(request, "jornadas.html", {"partidos": Partido.objects.all()})
 
 
-@login_required
+@solo_jugador
 def jornada(request, pk):
     p = get_object_or_404(Partido, pk=pk)
     jugados = p.plantel.filter(jugo=True).select_related("jugador").defer("jugador__retrato").order_by("jugador__first_name")
-    jugadores = Jugador.objects.filter(is_active=True).defer("retrato").order_by("first_name", "username")
+    jugadores = Jugador.objects.filter(is_active=True, is_staff=False).defer("retrato").order_by("first_name", "username")
     ventanas = {v.tipo: v for v in p.ventanas.all()}
     asistencia = p.plantel.filter(jugador=request.user).first()
     equipo = p.alineaciones.filter(autor=request.user).first()
@@ -183,7 +198,7 @@ def entero(valor, minimo=0, maximo=99):
 
 def guardar_voto(p, user, data):
     exigir_ventana(p, "voto")
-    ids = set(p.plantel.filter(jugo=True).values_list("jugador_id", flat=True))
+    ids = set(p.plantel.filter(jugo=True, jugador__is_staff=False).values_list("jugador_id", flat=True))
     if user.pk not in ids:
         raise PermissionDenied
     ids.remove(user.pk)
@@ -204,7 +219,7 @@ def guardar_equipo(p, user, data):
     esquema = data.get("formacion")
     if len(puestos) != p.formato or len(set(puestos)) != p.formato or capitan not in puestos:
         raise ValidationError("Elige un jugador distinto por puesto y un capitán entre los titulares.")
-    if esquema not in FORMACIONES[p.formato] or Jugador.objects.filter(pk__in=puestos, is_active=True).count() != p.formato:
+    if esquema not in FORMACIONES[p.formato] or Jugador.objects.filter(pk__in=puestos, is_active=True, is_staff=False).count() != p.formato:
         raise ValidationError("Revisa la formación y los jugadores.")
     Alineacion.objects.update_or_create(partido=p, autor=user, defaults=dict(puestos=puestos, capitan_id=capitan, formacion=esquema))
 
@@ -212,6 +227,8 @@ def guardar_equipo(p, user, data):
 @login_required
 @require_POST
 def accion(request, pk, tipo):
+    if request.user.is_staff and tipo != "borrar-foto":
+        raise PermissionDenied
     try:
         with transaction.atomic():
             p = get_object_or_404(Partido.objects.select_for_update(), pk=pk)
@@ -248,7 +265,7 @@ def accion(request, pk, tipo):
         messages.success(request, "Cambios guardados.")
     except ValidationError as e:
         messages.error(request, e.messages[0])
-    return redirect("jornada", pk)
+    return redirect("acta" if request.user.is_staff else "jornada", pk)
 
 
 @login_required
@@ -284,7 +301,7 @@ def qr(request, codigo):
 def guardar_acta(p, data, jugadores):
     goles = entero(data.get("goles"))
     recibidos = entero(data.get("recibidos"))
-    previos = set(p.plantel.filter(jugo=True).values_list("jugador_id", flat=True))
+    previos = set(p.plantel.filter(jugo=True, jugador__is_staff=False).values_list("jugador_id", flat=True))
     elegidos = {j.pk for j in jugadores if data.get(f"jugo_{j.pk}")}
     if previos != elegidos and (p.publicado or p.votos.exists()):
         raise ValidationError("Con votos registrados solo puedes corregir el marcador, los goles y las asistencias.")
@@ -323,7 +340,7 @@ def programar(p, data):
 
 @administrador
 def acta(request, pk):
-    jugadores = list(Jugador.objects.filter(is_active=True).defer("retrato").order_by("first_name", "username"))
+    jugadores = list(Jugador.objects.filter(is_active=True, is_staff=False).defer("retrato").order_by("first_name", "username"))
     if request.method == "POST":
         try:
             with transaction.atomic():
@@ -348,4 +365,5 @@ def acta(request, pk):
         return redirect("acta", pk)
     p = get_object_or_404(Partido, pk=pk)
     participacion = {x.jugador_id: x for x in p.plantel.all()}
-    return render(request, "acta.html", {"p": p, "horario": Horario(), "filas": [(j, participacion.get(j.pk)) for j in jugadores]})
+    return render(request, "acta.html", {"p": p, "horario": Horario(), "filas": [(j, participacion.get(j.pk)) for j in jugadores],
+                  "fotos": p.fotos.only("id").order_by("id")})

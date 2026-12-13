@@ -24,7 +24,7 @@ Abre [la portada local](http://127.0.0.1:8000). El comando de invitación entreg
 3. En la jornada cada jugador confirma asistencia y guarda su formación con un arquero, titulares distintos y un capitán. Puede modificarla hasta el cierre.
 4. Después del partido, guarda el acta con marcador, participantes, goles y asistencias. Abre entonces la votación y fija el cierre. Solo quienes jugaron pueden valorar a sus compañeros y elegir al **Bruto del Día**.
 5. **Publicar jornada** cierra los formularios y muestra resultado, puntos y premios. El acta admite correcciones de goles y asistencias. Desde el primer voto se conserva la lista de participantes para que las votaciones sigan siendo válidas.
-6. En cada jornada el plantel puede comentar, reaccionar y compartir fotos. Se admiten 20 fotos por partido de hasta 6 MB cada una. Se reducen a WebP y quedan en la base de datos, accesibles con sesión. El autor o un administrador puede quitar una foto.
+6. En cada jornada el plantel puede comentar, reaccionar y compartir fotos. Se admiten 20 fotos por partido de hasta 4 MB cada una. Se reducen a WebP y quedan en la base de datos, accesibles con sesión. El autor o un administrador puede quitar una foto.
 
 ## Puntuación
 
@@ -61,3 +61,21 @@ python manage.py test
 ```
 
 Las pruebas crean una base de pruebas temporal. Para ejecutarlas con PostgreSQL usa una instancia de desarrollo cuyo usuario pueda crear bases. Para restablecer manualmente la contraseña de una cuenta propia, un operador autorizado puede ejecutar `python manage.py changepassword USUARIO` conectado a la base correspondiente.
+
+## Publicar en Vercel Hobby
+
+1. Crea una base **Neon Free** y guarda su cadena PostgreSQL con SSL. Usa un proyecto Vercel **Hobby** para el sitio personal del club y su subdominio incluido.
+2. En Vercel, importa `HenryRiveraM/BRUTOS`. En **Settings → Environments → Production**, selecciona `vestuario-web` como rama de producción. Usa la raíz del repositorio y la detección automática de Django.
+3. Añade `DATABASE_URL` y `SECRET_KEY` al entorno Production. Genera el secreto con `python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'`. Mantén estos valores fuera del repositorio. Para pruebas de Vercel Preview usa otra base.
+4. Antes de abrir el sitio, aplica las migraciones desde tu entorno virtual local. El primer comando pide la conexión privada de Neon sin mostrarla. Sustituye el dominio de ejemplo por el asignado por Vercel.
+
+   ```sh
+   export DATABASE_URL="$(python -c 'from getpass import getpass; print(getpass("Conexión privada de Neon: "))')"
+   python manage.py migrate
+   python manage.py invitar_admin --sitio https://TU-SITIO.vercel.app
+   unset DATABASE_URL
+   ```
+
+5. Publica en Vercel y abre en privado el enlace generado. Elige `admin` como usuario de administración y usa una contraseña nueva. Para jugar, crea otra cuenta con una invitación normal del panel. Las migraciones futuras también se aplican antes de publicar cambios de esquema.
+
+Vercel detecta `manage.py` y el punto de entrada WSGI. Los archivos estáticos se preparan con `collectstatic`. Las fotos privadas se guardan en Neon y el formulario limita su tamaño a 4 MB para ajustarse al límite de Vercel. [Django en Vercel](https://vercel.com/templates/python/django-hello-world) · [Límites de Functions](https://vercel.com/docs/functions/limitations).

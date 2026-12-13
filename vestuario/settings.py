@@ -6,7 +6,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-PRODUCTION = os.environ.get("BRUTO_PRODUCTION") == "1" or bool(os.environ.get("RENDER"))
+PRODUCTION = os.environ.get("BRUTO_PRODUCTION") == "1" or bool(os.environ.get("RENDER") or os.environ.get("VERCEL"))
 DEBUG = not PRODUCTION
 SECRET_KEY = os.environ.get("SECRET_KEY")
 if PRODUCTION and (not SECRET_KEY or not os.environ.get("DATABASE_URL")):
@@ -21,7 +21,7 @@ if not SECRET_KEY:
     except FileExistsError:
         pass
     SECRET_KEY = key_file.read_text()
-ALLOWED_HOSTS = [h for h in [os.getenv("RENDER_EXTERNAL_HOSTNAME"), *os.getenv("BRUTO_HOSTS", "").split(",")] if h]
+ALLOWED_HOSTS = [h for h in [os.getenv("RENDER_EXTERNAL_HOSTNAME"), os.getenv("VERCEL_URL"), os.getenv("VERCEL_PROJECT_PRODUCTION_URL"), os.getenv("VERCEL_BRANCH_URL"), *os.getenv("BRUTO_HOSTS", "").split(",")] if h]
 if DEBUG:
     ALLOWED_HOSTS += ["localhost", "127.0.0.1", "[::1]"]
 ROOT_URLCONF = "vestuario.urls"
