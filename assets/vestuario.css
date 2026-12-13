@@ -90,3 +90,28 @@ details p { margin: 10px 0; }
   .bloque { scroll-margin-top: 56px; }
   .ficha-cab img { width: 62px; height: 62px; }
 }
+
+.boleta { border: 1px solid var(--borde); background: #fffaf2; margin-bottom: 20px; }
+.boleta-portada { color: #fffaf2; padding: clamp(24px,4vw,44px); background: linear-gradient(90deg,#25151bed 22%,#331c29b8 67%,#29151e66),url('/assets/granate-detalle.webp') center 66% / cover; }
+.boleta-portada h2 { font-size: clamp(2.4rem,5vw,4.5rem); line-height: 1; margin: 12px 0; }
+.boleta-portada .etiqueta { color: #f4dbc8; }
+.papeleta, .boleta-estado { padding: clamp(16px,3vw,32px); }
+.papeleta { display: grid; gap: 18px; }
+.tarjetas-voto { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,270px),1fr)); gap: 14px; }
+.tarjeta-voto { background: #fffdf8; padding: 16px; border-top: 3px solid var(--granate); }
+.identidad-voto, .ganador-retrato { display: flex; gap: 14px; align-items: center; }
+.identidad-voto img, .ganador-retrato img { border-radius: 50%; object-fit: cover; border: 2px solid #c9b392; background: var(--tinta); }
+.identidad-voto img { width: 68px; height: 68px; flex-shrink: 0; }
+.identidad-voto p, .cierre-voto p { color: #60554d; font-size: .88rem; }
+.nota-voto, .mvp-voto, .cierre-voto { display: flex; gap: 10px; align-items: center; }
+.nota-voto, .cierre-voto { justify-content: space-between; }
+.nota-voto { margin-top: 12px; }
+.vest .nota-voto input[type="number"] { width: 4.4em; margin: 0; color: var(--granate); font: 700 1.5rem/1 var(--display); text-align: center; }
+.vest .tarjeta-voto input.escala-voto { accent-color: var(--granate); padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer; }
+.mvp-voto { min-height: 44px; width: fit-content; margin-top: 8px; padding: 4px 12px; border: 1px solid var(--borde); border-radius: 24px; cursor: pointer; }
+.vest .mvp-voto input[type="radio"] { width: 16px; min-height: 16px; height: 16px; padding: 0; margin: 0; accent-color: var(--granate); }
+.mvp-voto:has(:checked) { color: var(--granate); background: #f3e1dc; border-color: var(--granate); }
+.avance-votos span { font-weight: 650; font-size: .88rem; }
+.avance-votos progress { width: 100%; height: 8px; display: block; accent-color: var(--granate); margin-top: 6px; }
+.cierre-voto { flex-wrap: wrap; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

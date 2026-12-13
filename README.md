@@ -22,7 +22,7 @@ Abre [la portada local](http://127.0.0.1:8000). El comando de invitación entreg
 1. En **Administrar**, crea invitaciones individuales y comparte el enlace, código o QR con cada jugador. Cada uno podrá elegir apodo y posición, y añadir foto y dorsal desde **Mi ficha**.
 2. Crea la jornada con rival, cancha, hora y formato (5, 7, 8 u 11). En **Formularios** elige convocatoria o alineación y fija su horario en Bolivia. La apertura vacía equivale a abrir ahora. Ambas cierran como máximo al empezar el partido.
 3. En la jornada cada jugador confirma asistencia y guarda su formación con un arquero, titulares distintos y un capitán. Puede modificarla hasta el cierre.
-4. Después del partido, guarda el acta con marcador, participantes, goles y asistencias. Abre entonces la votación y fija el cierre. Solo quienes jugaron pueden valorar a sus compañeros y elegir al **Bruto del Día**.
+4. Después del partido, guarda el acta con marcador, participantes, goles y asistencias. Abre entonces la votación y fija el cierre. Todo el plantel puede puntuar a los compañeros que jugaron del 1 al 10 y elegir al **Bruto del Día**.
 5. **Publicar jornada** cierra los formularios y muestra resultado, puntos y premios. El acta admite correcciones de goles y asistencias. Desde el primer voto se conserva la lista de participantes para que las votaciones sigan siendo válidas.
 6. En cada jornada el plantel puede comentar, reaccionar y compartir fotos. Se admiten 20 fotos por partido de hasta 4 MB cada una. Se reducen a WebP y quedan en la base de datos, accesibles con sesión. El autor o un administrador puede quitar una foto.
 

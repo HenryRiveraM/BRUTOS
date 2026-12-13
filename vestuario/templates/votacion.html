@@ -1,0 +1,43 @@
+<section class="boleta" id="voto" aria-labelledby="titulo-voto">
+  <div class="boleta-portada">
+    <div>
+      <p class="etiqueta"><i class="rayas"></i>Bruto del Día</p>
+      <h2 id="titulo-voto">Califica la jornada</h2>
+      <p>Bruto FC vs. {{ p.rival }} · {{ p.inicio|date:"d M" }}</p>
+    </div>
+  </div>
+  {% if votado %}
+    <p class="boleta-estado" role="status">Voto enviado. El Bruto del Día se conocerá cuando se publique la jornada.</p>
+  {% elif ventanas.voto.abierta %}
+    <form class="papeleta" method="post" action="{% url 'accion' p.pk 'voto' %}">
+      {% csrf_token %}
+      <p>Dale una nota del 1 al 10 a cada compañero que jugó y elige a tu Bruto del Día. Las notas individuales son privadas.</p>
+      <div class="avance-votos" hidden>
+        <span aria-live="polite"></span>
+        <progress value="0" max="{{ companeros|length }}" aria-label="Notas elegidas"></progress>
+      </div>
+      <div class="tarjetas-voto">
+        {% for c in companeros %}
+          <fieldset class="tarjeta-voto">
+            <legend class="solo-lector">{{ c.jugador.nombre }}</legend>
+            <div class="identidad-voto">
+              <img src="{% url 'retrato' c.jugador_id %}" alt="" width="68" height="68" loading="lazy">
+              <div><h3>{{ c.jugador.nombre }}</h3><p>{% if c.jugador.dorsal != None %}#{{ c.jugador.dorsal }}{% if c.jugador.posicion %} · {% endif %}{% endif %}{{ c.jugador.posicion }}</p></div>
+            </div>
+            <label class="nota-voto">Tu nota
+              <input type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="—" name="nota_{{ c.jugador_id }}" required>
+            </label>
+            <label class="mvp-voto">
+              <input type="radio" name="elegido" value="{{ c.jugador_id }}" required>
+              <span>★ Bruto del Día</span>
+            </label>
+          </fieldset>
+        {% endfor %}
+      </div>
+      <div class="cierre-voto"><p>Cierra el {{ ventanas.voto.cierra|date:"d M · H:i" }}. Puedes votar una vez.</p><button>Enviar votación</button></div>
+    </form>
+    <script defer src="/assets/votacion.js"></script>
+  {% else %}
+    <p class="boleta-estado">Votación cerrada.{% if ventanas.voto %} Horario del {{ ventanas.voto.abre|date:"d M · H:i" }} al {{ ventanas.voto.cierra|date:"d M · H:i" }}.{% endif %}</p>
+  {% endif %}
+</section>

@@ -161,7 +161,7 @@ def jornadas(request):
 @solo_jugador
 def jornada(request, pk):
     p = get_object_or_404(Partido, pk=pk)
-    jugados = p.plantel.filter(jugo=True).select_related("jugador").defer("jugador__retrato").order_by("jugador__first_name")
+    jugados = p.plantel.filter(jugo=True, jugador__is_staff=False).select_related("jugador").defer("jugador__retrato").order_by("jugador__first_name")
     jugadores = Jugador.objects.filter(is_active=True, is_staff=False).defer("retrato").order_by("first_name", "username")
     ventanas = {v.tipo: v for v in p.ventanas.all()}
     asistencia = p.plantel.filter(jugador=request.user).first()
@@ -199,9 +199,7 @@ def entero(valor, minimo=0, maximo=99):
 def guardar_voto(p, user, data):
     exigir_ventana(p, "voto")
     ids = set(p.plantel.filter(jugo=True, jugador__is_staff=False).values_list("jugador_id", flat=True))
-    if user.pk not in ids:
-        raise PermissionDenied
-    ids.remove(user.pk)
+    ids.discard(user.pk)
     if p.votos.filter(autor=user).exists():
         raise ValidationError("Tu voto ya está guardado.")
     elegido = entero(data.get("elegido"), 1, 2**63-1)
