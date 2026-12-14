@@ -33,6 +33,68 @@ if (tablero) {
     });
   }
 
+  const banca = form.querySelector('.banca');
+
+  function vestir(camiseta, opcion) {
+    const id = Number(opcion.dataset.polera);
+    camiseta.classList.toggle('espalda', id >= 0);
+    camiseta.textContent = id >= 0 ? '' : opcion.value ? opcion.text.slice(0, 2).toUpperCase() : '+';
+    if (id >= 0) {
+      camiseta.style.setProperty('--x', [146, 408, 669, 924][id % 4]);
+      camiseta.style.setProperty('--y', [358, 672, 982][Math.floor(id / 4)]);
+    }
+  }
+
+  function elegirSuplente(opcion) {
+    const cancelar = banca.querySelector('.banca-titulo button');
+    cancelar.hidden = !opcion;
+    cancelar.onclick = () => elegirSuplente(null);
+    banca.querySelector('p').textContent = opcion
+      ? 'Entra ' + opcion.text + '. Toca su puesto en la cancha.'
+      : 'Toca un suplente y luego su puesto en la cancha.';
+    for (const boton of banca.querySelectorAll('.suplentes button')) {
+      boton.setAttribute('aria-pressed', boton.value === opcion?.value);
+    }
+    puestos.forEach((puesto, i) => {
+      puesto.querySelector('.destino')?.remove();
+      controles[i].tabIndex = opcion ? -1 : 0;
+      if (!opcion) return;
+      const destino = document.createElement('button');
+      destino.type = 'button';
+      destino.className = 'destino';
+      const nombre = puesto.querySelector('.leyenda-puesto').textContent;
+      destino.setAttribute('aria-label', 'Colocar a ' + opcion.text + ' en lugar de ' + nombre);
+      destino.onclick = () => {
+        controles[i].value = opcion.value;
+        actualizar();
+        controles[i].focus({preventScroll: true});
+      };
+      puesto.append(destino);
+    });
+  }
+
+  function dibujarBanca() {
+    const lista = banca.querySelector('.suplentes');
+    lista.replaceChildren();
+    for (const opcion of controles[0].options) {
+      if (!opcion.value || anteriores.includes(opcion.value)) continue;
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.value = opcion.value;
+      const polera = document.createElement('span');
+      polera.className = 'camiseta';
+      polera.setAttribute('aria-hidden', 'true');
+      vestir(polera, opcion);
+      boton.append(polera, opcion.text);
+      boton.onclick = () => elegirSuplente(boton.getAttribute('aria-pressed') === 'true' ? null : opcion);
+      lista.append(boton);
+    }
+    banca.hidden = !lista.childElementCount;
+    banca.querySelector('h3 span').textContent = lista.childElementCount;
+    elegirSuplente(null);
+    if (controles[0].matches(':disabled')) banca.querySelector('p').textContent = '';
+  }
+
   function dibujar() {
     const filas = [1, ...esquema.value.split('-').map(Number)];
     let indice = 0;
@@ -48,17 +110,13 @@ if (tablero) {
         select.setAttribute('aria-label', rol + ' ' + (i + 1));
         puesto.querySelector('.leyenda-puesto').textContent = select.value ? opcion.text : rol;
         puesto.classList.toggle('lider', !!select.value && capitan.value === select.value);
-        const camiseta = puesto.querySelector('.camiseta');
-        const id = Number(opcion.dataset.polera);
-        camiseta.classList.toggle('espalda', id >= 0);
-        camiseta.textContent = id >= 0 ? '' : select.value ? opcion.text.slice(0,2).toUpperCase() : '+';
-        camiseta.style.setProperty('--x', [146,408,669,924][id % 4]);
-        camiseta.style.setProperty('--y', [358,672,982][Math.floor(id / 4)]);
+        vestir(puesto.querySelector('.camiseta'), opcion);
       }
     });
     [...botones.children].forEach(b => b.setAttribute('aria-pressed', b.textContent === esquema.value));
     anteriores = controles.map(c => c.value);
     if (siete) {
+      if (banca) dibujarBanca();
       for (const opcion of capitan.options) opcion.hidden = !!opcion.value && !anteriores.includes(opcion.value);
     }
   }

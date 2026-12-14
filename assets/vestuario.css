@@ -180,3 +180,17 @@ details p { margin: 10px 0; }
 .camiseta:not(.espalda) { background: #143831bc; border: 2px dashed #f7f1e6aa; border-radius: 12px; color: white; font-size: 1.5rem; }
 .leyenda-puesto { color: #fffaf2; background: #191919; padding: 3px 9px; max-width: 96%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 3px; }
 .lider::after { content: "C"; position: absolute; left: calc(50% + 14px); top: 0; background: #ffd584; padding: 3px 7px; border-radius: 50%; pointer-events: none; }
+
+.banca { background: #282425; color: var(--crema); padding: 14px; border-radius: 10px; margin-bottom: 18px; }
+.banca-titulo { display: flex; align-items: center; justify-content: space-between; min-height: 38px; }
+.banca-titulo h3 { margin: 0; }
+.banca-titulo span { color: #dfba92; margin-left: 4px; }
+.banca p { font-size: .83rem; color: #e5d9cb; }
+.vest .banca-titulo button { min-height: 36px; padding: 4px 10px; background: transparent; border-color: #a69786; }
+.suplentes { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; margin-top: 12px; }
+.vest .suplentes button { flex-direction: column; justify-content: start; gap: 6px; padding: 7px 2px; background: #403b39; border-radius: 6px; font-size: clamp(.68rem,2.9vw,.85rem); overflow-wrap: anywhere; }
+.vest .suplentes button[aria-pressed=true] { border-color: #f7d7a3; background: var(--granate); }
+.suplentes .camiseta { width: min(100%,76px); font-size: 1rem; }
+.vest .puesto .destino { position: absolute; inset: 0; width: 100%; background: #ffdc8412; border: 1px dashed #ffe3a1; border-radius: 9px; }
+.vest .puesto .destino:hover, .vest .puesto .destino:focus-visible { background: #ffdc8440; }
+@media(max-width:380px) { .banca { padding: 10px; } .suplentes { gap: 4px; } }
