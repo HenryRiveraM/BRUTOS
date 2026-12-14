@@ -19,6 +19,15 @@ class VestuarioTest(TestCase):
         cls.admin = Jugador.objects.create_user("admin", is_staff=True)
         cls.p = Partido.objects.create(rival="Los del Sur", cancha="Cancha central", inicio=timezone.now() - timedelta(hours=2), formato=5)
 
+    def test_dorsal_saludo(self):
+        jugador = self.jugadores[0]
+        self.client.force_login(jugador)
+        url = reverse("vestuario")
+        self.assertNotContains(self.client.get(url), "dorsal-saludo")
+        jugador.first_name = "Rivera"
+        jugador.save()
+        self.assertContains(self.client.get(url), 'class="dorsal-saludo" aria-hidden="true">16</span>')
+
     def test_camino_liga(self):
         url = reverse("camino")
         self.assertEqual(self.client.get(url).status_code, 302)

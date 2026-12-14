@@ -18,10 +18,14 @@ CHELAS_POR_DORSAL = {2: 2, 7: 1, 9: 4, 11: 1, 16: 2, 34: 2}
 FOTOS_DEBUT = {2: 21, 6: 19, 7: 33, 9: "mvp", 11: 35, 16: 20, 17: 18, 23: 30, 34: 32}
 
 
-def foto_debut(jugador):
+def dorsal_plantel(jugador):
     nombre = jugador.nombre.strip().casefold()
     dorsal = next((d for d, n, a in POLERAS if nombre and nombre in (n.casefold(), a.casefold())), jugador.dorsal)
-    return FOTOS_DEBUT.get(dorsal)
+    return dorsal
+
+
+def foto_debut(jugador):
+    return FOTOS_DEBUT.get(dorsal_plantel(jugador))
 
 
 def resumen_plantel():

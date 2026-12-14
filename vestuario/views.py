@@ -21,7 +21,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .estadisticas import temporada
-from .plantel import POLERAS, foto_debut, resumen_plantel
+from .plantel import POLERAS, dorsal_plantel, foto_debut, resumen_plantel
 from .forms import RIVALES_FUTGOL
 from .forms import Alta, FechaJornada, Horario, NuevaJornada, Perfil, imagen_web
 from .models import (Alineacion, Comentario, Foto, Invitacion, Jugador, Nota, Participacion,
@@ -116,7 +116,7 @@ def inicio(request):
     ultima = Partido.objects.filter(publicado=True).first()
     ahora = timezone.now()
     abiertas = Ventana.objects.filter(Q(cierra__isnull=True) | Q(cierra__gt=ahora), partido__publicado=False, abre__lte=ahora).select_related("partido")
-    return render(request, "inicio.html", {"ficha": fichas[request.user.pk], "siguiente": siguiente, "ultima": ultima,
+    return render(request, "inicio.html", {"dorsal": dorsal_plantel(request.user), "ficha": fichas[request.user.pk], "siguiente": siguiente, "ultima": ultima,
                   "ganadores": premios.get(ultima.pk, []) if ultima else [], "abiertas": abiertas})
 
 

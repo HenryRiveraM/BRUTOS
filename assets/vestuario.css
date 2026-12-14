@@ -40,6 +40,17 @@ small { display: block; }
 .cabecera, .marcador { color: var(--crema); background: var(--granate); }
 .cabecera { display: grid; grid-template-columns: 1.8fr 1fr; }
 .cabecera > div, .marcador { padding: clamp(22px,4vw,48px); }
+.cabecera > div { position: relative; isolation: isolate; min-width: 0; }
+.dorsal-saludo {
+  position: absolute; inset: 0 5% 0 0; z-index: -1; padding-bottom: 4%;
+  display: flex; align-items: center; justify-content: flex-end;
+  font: 700 min(22vw, 320px)/1 var(--display);
+  letter-spacing: -.035em; opacity: .14;
+  pointer-events: none; user-select: none; overflow: hidden;
+}
+@media (max-width: 700px) {
+  .dorsal-saludo { font-size: min(49vw, 240px); }
+}
 .cabecera img { width: 100%; height: 100%; min-height: 180px; max-height: 290px; object-fit: cover; object-position: 60% 76%; }
 .cabecera a, .marcador a { text-decoration: underline; text-underline-offset: 4px; }
 .cabecera h1 span, .marcador h1 span { color: #dcc2a4; }
