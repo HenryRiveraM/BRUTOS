@@ -30,15 +30,43 @@ class Perfil(forms.ModelForm):
         return valor
 
 
+RIVALES_FUTGOL = (
+    "Academia HDG", "Alfa Urban", "Arsenal", "Atletico Cali", "Bufalos FC",
+    "CAPH El Barrio FC", "Champiñones FC", "Cocos FC", "CPD", "Don Bosco",
+    "Elite RTC", "Elite Sport", "Gulag", "Hacienda Napoles", "Inter Mitentes FC",
+    "Japas FC", "Jueves de Frate", "Ke Jugadores", "LBFC", "Ociosos FC",
+    "Oozma Kappa", "Paisas FC", "Pakunes", "Peaky Blinders", "Rabbits FC",
+    "Sport Matozoide", "Team Lopez", "The Match", "Tiquipaya United", "Tugos FC",
+    "Wistumachetes",
+)
+
+
 class NuevaJornada(forms.ModelForm):
+    rival = forms.ChoiceField(choices=[
+        ("", "Selecciona un rival"),
+        *((equipo, equipo) for equipo in RIVALES_FUTGOL),
+        ("__otro__", "Otro equipo…"),
+    ])
+    otro_rival = forms.CharField(label="Nombre del otro equipo", required=False, max_length=80)
+
+    def clean(self):
+        datos = super().clean()
+        if datos.get("rival") == "__otro__":
+            nombre = datos.get("otro_rival")
+            if nombre:
+                datos["rival"] = nombre
+            elif not self.has_error("otro_rival"):
+                self.add_error("otro_rival", "Escribe el nombre del rival.")
+        return datos
+
     class Meta:
         model = Partido
-        fields = ["rival", "cancha", "inicio", "formato"]
+        fields = ["rival", "otro_rival", "cancha", "inicio", "formato"]
         labels = {"inicio": "Día y hora del partido", "formato": "Jugadores por lado"}
         widgets = {"inicio": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"})}
 
 
-class FechaJornada(NuevaJornada):
+class FechaJornada(forms.ModelForm):
     class Meta(NuevaJornada.Meta):
         fields = ["inicio"]
 

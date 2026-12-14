@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Administrar club{% endblock %}{% block contenido %}
 <p class="etiqueta"><i class="rayas"></i>Administración</p><h1>Panel del club<span>.</span></h1>
-<div class="dupla"><section class="bloque"><h2>Nueva jornada</h2><form method="post" class="formulario">{% csrf_token %}{{ form.as_p }}<button>Crear jornada</button></form></section>
+<div class="dupla"><section class="bloque"><h2>Nueva jornada</h2><script defer src="/assets/rival.js"></script><form method="post" class="formulario">{% csrf_token %}{{ form.as_p }}<button>Crear jornada</button></form></section>
 <section class="bloque"><h2>Invitar al plantel</h2><p>Cada enlace sirve para un jugador y vence en siete días. Comparte el enlace o muestra su QR.</p><form method="post" action="{% url 'invitar' %}">{% csrf_token %}<button>Crear invitación</button></form>
 {% for i in invitaciones %}<details><summary>Invitación {{ forloop.revcounter }} · hasta {{ i.vence|date:"d M" }}</summary>
 {% url 'alta' i.codigo as ruta %}<input aria-label="Enlace de invitación" readonly value="{{ request.scheme }}://{{ request.get_host }}{{ ruta }}" onclick="this.select()"><small>Código: {{ i.codigo }}</small><img class="qr" alt="QR de invitación" loading="lazy" src="{% url 'qr' i.codigo %}"></details>{% endfor %}</section></div>

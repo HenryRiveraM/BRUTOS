@@ -19,6 +19,22 @@ class VestuarioTest(TestCase):
         cls.admin = Jugador.objects.create_user("admin", is_staff=True)
         cls.p = Partido.objects.create(rival="Los del Sur", cancha="Cancha central", inicio=timezone.now() - timedelta(hours=2), formato=5)
 
+    def test_selector_rivales(self):
+        self.client.force_login(self.admin)
+        url = reverse("gestion")
+        form = self.client.get(url).context["form"]
+        equipos = [valor for valor, _ in form.fields["rival"].choices if valor not in ("", "__otro__")]
+        self.assertEqual(len(set(equipos)), 31)
+        self.assertEqual(equipos, sorted(equipos, key=str.casefold))
+        self.assertNotIn("Brutos FC", equipos)
+        datos = dict(cancha="Central", inicio="2026-12-20T12:00", formato=7)
+        for rival, otro in [("Alfa Urban", ""), ("__otro__", "Amistoso FC")]:
+            respuesta = self.client.post(url, dict(datos, rival=rival, otro_rival=otro))
+            self.assertEqual(respuesta.status_code, 302)
+            self.assertTrue(Partido.objects.filter(rival=otro or rival).exists())
+        respuesta = self.client.post(url, dict(datos, rival="__otro__"))
+        self.assertContains(respuesta, "Escribe el nombre del rival.")
+
     def accion(self, tipo, data=None):
         return self.client.post(reverse("accion", args=[self.p.pk, tipo]), data or {}, follow=True)
 
