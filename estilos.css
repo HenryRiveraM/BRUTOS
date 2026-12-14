@@ -117,12 +117,27 @@ body:has(.visor[open]) { overflow: hidden; }
 .visor button { padding:0; border:1px solid #fff6; border-radius:50%; width:44px; height:44px; font-size:24px; background:#222; color:white; cursor:pointer; }
 .visor button:hover { background:var(--granate); }
 .foto-portada > img[src$="equipo.webp"] { object-fit:contain; object-position:center; background:#191919; }
-.debut { background:#ebe3d7; }
-.postales,.galeria-debut { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:28px; }
-.postales img,.galeria-debut img { width:100%; display:block; aspect-ratio:1; object-fit:cover; }
-.postales img { aspect-ratio:3/4; object-fit:contain; background:#141414; }
-.galeria-debut { grid-template-columns:repeat(4,1fr); margin-top:10px; }
-.galeria-debut a,.postales a { overflow:hidden; cursor:zoom-in; }
-.galeria-debut img { transition:transform .25s; }
-.galeria-debut a:hover img { transform:scale(1.05); }
-@media(max-width:650px) { .galeria-debut { grid-template-columns:repeat(2,1fr); gap:6px; } }
+.debut { background:#ebe3d7; display:grid; grid-template-columns:1fr 1fr; gap:0 5%; }
+.debut .rotulo { align-self:end; }
+.debut .relato { display:block; }
+.debut .prosa { margin-top:22px; }
+.postales { grid-area:1/2/3/3; display:flex; gap:12px; align-items:center; }
+.postales a { flex:1; min-width:0; cursor:zoom-in; }
+.postales img { width:100%; height:auto; display:block; }
+.cab-album,.galeria-debut { grid-column:1/-1; min-width:0; }
+.cab-album { margin:clamp(28px,4vw,60px) 0 18px; padding-top:20px; border-top:1px solid var(--borde); display:flex; align-items:center; gap:10px; }
+.cab-album strong { font:700 clamp(24px,3vw,40px)/1 var(--display); text-transform:uppercase; margin-right:auto; }
+.cab-album button { width:44px; height:44px; border-radius:50%; border:1px solid var(--granate); color:var(--granate); background:transparent; font-size:22px; padding:0; cursor:pointer; }
+.cab-album button:disabled { opacity:.32; cursor:default; }
+.cab-album button:enabled:hover { background:var(--granate); color:var(--crema); }
+.galeria-debut { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+.galeria-debut::-webkit-scrollbar { display:none; }
+.galeria-debut a { flex:none; scroll-snap-align:start; cursor:zoom-in; }
+.galeria-debut img { display:block; height:clamp(300px,34vw,520px); width:auto; }
+@media(max-width:760px) {
+  .debut { display:block; }
+  .postales { margin-top:24px; gap:8px; }
+  .galeria-debut { gap:8px; }
+  .galeria-debut img { height:60vw; }
+  .cab-album { gap:6px; }
+}

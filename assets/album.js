@@ -7,16 +7,44 @@ for (const gallery of document.querySelectorAll('.galeria-debut')) {
     [35, 'El siete remata'], [33, 'El siete de Bruto FC'], [15, 'Rivera y su compañero'],
     [16, 'Remate del diecisiete'], [18, 'Pofy en carrera'], [19, 'Saque del arquero']
   ];
+  const sizes = {"15": [1280, 961], "equipo": [1800, 1350], "19": [1280, 1921], "35": [1280, 960], "18": [1280, 1920], "33": [1280, 1920], "25": [1280, 1921], "29": [1280, 1565], "24": [1280, 1921], "32": [1280, 1921], "31": [1280, 1707], "30": [1280, 960], "26": [1280, 1888], "21": [1280, 1921], "20": [1280, 1920], "16": [1280, 1921]};
   for (const [file, alt] of photos) {
     const link = document.createElement('a');
     link.href = '/assets/debut/' + file + '.webp';
     const thumbnail = new Image();
     thumbnail.loading = 'lazy';
     thumbnail.alt = alt;
-    thumbnail.src = '/assets/debut/mini/' + file + '.webp';
+    [thumbnail.width, thumbnail.height] = sizes[file];
+    thumbnail.src = link.href;
     link.append(thumbnail);
     gallery.append(link);
   }
+  const bar = document.createElement('div');
+  bar.className = 'cab-album';
+  bar.innerHTML = `<strong>En la cancha</strong><span class="etiqueta">16 fotos</span>
+    <button type="button" aria-label="Foto anterior">←</button>
+    <button type="button" aria-label="Foto siguiente">→</button>`;
+  gallery.before(bar);
+  const [back, forward] = bar.querySelectorAll('button');
+  function update() {
+    back.disabled = gallery.scrollLeft <= 1;
+    forward.disabled = gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 1;
+  }
+  function move(direction) {
+    const origin = gallery.getBoundingClientRect().left;
+    const links = [...gallery.children];
+    if (direction < 0) links.reverse();
+    const target = links.find(link => (link.getBoundingClientRect().left - origin) * direction > 2);
+    if (target) gallery.scrollBy({
+      left: target.getBoundingClientRect().left - origin,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    });
+  }
+  back.onclick = () => move(-1);
+  forward.onclick = () => move(1);
+  gallery.addEventListener('scroll', update);
+  new ResizeObserver(update).observe(gallery);
+  update();
 }
 
 for (const album of document.querySelectorAll('[data-album]')) {
