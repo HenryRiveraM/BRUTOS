@@ -19,6 +19,18 @@ class VestuarioTest(TestCase):
         cls.admin = Jugador.objects.create_user("admin", is_staff=True)
         cls.p = Partido.objects.create(rival="Los del Sur", cancha="Cancha central", inicio=timezone.now() - timedelta(hours=2), formato=5)
 
+    def test_camino_liga(self):
+        url = reverse("camino")
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(self.jugadores[0])
+        for rival, gf, gc in [("Alfa Urban", 3, 0), ("CPD", 1, 1), ("LBFC", 0, 2), ("Amistoso", 9, 0)]:
+            Partido.objects.create(rival=rival, inicio=timezone.now(), publicado=True, goles=gf, recibidos=gc)
+        contexto = self.client.get(url).context
+        self.assertEqual(contexto["puntos"], 4)
+        self.assertEqual(contexto["diferencia"], 1)
+        self.assertEqual(len(contexto["partidos"]), 3)
+        self.assertEqual(len(contexto["publicados"]), 4)
+
     def test_selector_rivales(self):
         self.client.force_login(self.admin)
         url = reverse("gestion")

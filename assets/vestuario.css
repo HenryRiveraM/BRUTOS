@@ -218,3 +218,11 @@ details p { margin: 10px 0; }
 .toma-35 { object-position:4% center; }
 .toma-20 { object-position:left center; }
 .toma-mvp { object-position:top; }
+.ruta,.escenario { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; margin:24px 0; }
+.ruta div { padding:20px; background:var(--tinta); color:var(--crema); }
+.ruta div:first-child { background:var(--granate); }
+.ruta small { color:inherit; }
+.escenario { grid-template-columns:1fr 1fr; gap:16px; }
+#proyeccion { padding:16px; border-left:4px solid var(--granate); background:var(--crema); }
+#proyeccion p + p { margin-top:8px; }
+@media(max-width:650px) { .ruta,.escenario { grid-template-columns:1fr; } }

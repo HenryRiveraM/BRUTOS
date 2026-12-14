@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Camino a la clasificación{% endblock %}
+{% block contenido %}
+<p class="etiqueta"><i class="rayas"></i>Futgol · Edición aniversario</p>
+<h1>Camino a la clasificación<span>.</span></h1>
+<div class="ruta">
+  <div><small>01 · En curso</small><h3>Liga</h3>Clasifican los primeros 32.</div>
+  <div><small>02 · Clasificados</small><h3>4 grupos de 8</h3>32 equipos en total.</div>
+  <div><small>03 · Eliminatorias</small><h3>Cruces</h3>Partido único o ida y vuelta por confirmar.</div>
+</div>
+<section class="bloque" id="liga">
+  <h2>Bruto FC en liga</h2>
+  <p>40 equipos anunciados. Falta confirmar cuántos juegan la liga y cuántas fechas tendrá. Sin la tabla general aún no sabemos nuestro puesto ni el corte del 32.º.</p>
+  <div class="numeros">
+    <div><strong id="pts">{{ puntos }}</strong>Puntos</div>
+    <div><strong id="pj">{{ partidos|length }}</strong>Jugados</div>
+    <div><strong id="pg">{{ ganados }}</strong>Ganados</div>
+    <div><strong id="pe">{{ empates }}</strong>Empatados</div>
+    <div><strong id="pp">{{ perdidos }}</strong>Perdidos</div>
+    <div><strong id="dg">{{ diferencia }}</strong>Dif. de goles</div>
+  </div>
+  <p><b>Desempates en orden</b> · Partidos ganados → Enfrentamiento directo → Diferencia de goles.</p>
+</section>
+<section class="bloque">
+  <h2>¿Cuántos puntos nos faltan?</h2>
+  <p>Prueba un escenario con 3 puntos por victoria, 1 por empate y 0 por derrota. Superar una estimación no garantiza el pase.</p>
+  <div class="escenario">
+    <label>Puntos finales estimados del 32.º<input type="number" id="corte" min="0" step="1" placeholder="Ej. 12"></label>
+    <label>Partidos por jugar (opcional)<input type="number" id="restan" min="0" step="1" placeholder="Sin confirmar"></label>
+  </div>
+  <div id="proyeccion" aria-live="polite"></div>
+</section>
+<section class="bloque">
+  <h2>Resultados incluidos</h2>
+  <p>Se cuentan las jornadas publicadas contra los rivales del fixture inicial. Ajusta la selección para incluir rivales nuevos o excluir amistosos y cruces. Los cambios solo afectan esta simulación.</p>
+  {% for p in publicados %}
+  <label class="fila"><span><input type="checkbox" data-marcador data-gf="{{ p.goles }}" data-gc="{{ p.recibidos }}" {% if p.en_liga %}checked{% endif %}> {{ p.inicio|date:"d M" }} · {{ p.rival }}</span><b>{{ p.goles }} – {{ p.recibidos }}</b></label>
+  {% empty %}<p>Aún no hay marcadores publicados.</p>{% endfor %}
+</section>
+<script defer src="/assets/camino.js"></script>
+{% endblock %}

@@ -22,6 +22,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from .estadisticas import temporada
 from .plantel import POLERAS, foto_debut, resumen_plantel
+from .forms import RIVALES_FUTGOL
 from .forms import Alta, FechaJornada, Horario, NuevaJornada, Perfil, imagen_web
 from .models import (Alineacion, Comentario, Foto, Invitacion, Jugador, Nota, Participacion,
                      Partido, Reaccion, Ventana, Voto)
@@ -117,6 +118,22 @@ def inicio(request):
     abiertas = Ventana.objects.filter(Q(cierra__isnull=True) | Q(cierra__gt=ahora), partido__publicado=False, abre__lte=ahora).select_related("partido")
     return render(request, "inicio.html", {"ficha": fichas[request.user.pk], "siguiente": siguiente, "ultima": ultima,
                   "ganadores": premios.get(ultima.pk, []) if ultima else [], "abiertas": abiertas})
+
+
+@login_required
+def camino(request):
+    publicados = list(Partido.objects.filter(publicado=True, goles__isnull=False, recibidos__isnull=False))
+    rivales = {nombre.casefold() for nombre in RIVALES_FUTGOL}
+    for partido in publicados:
+        partido.en_liga = partido.rival.strip().casefold() in rivales
+    partidos = [p for p in publicados if p.en_liga]
+    ganados = sum(p.goles > p.recibidos for p in partidos)
+    empates = sum(p.goles == p.recibidos for p in partidos)
+    return render(request, "camino.html", {
+        "publicados": publicados, "partidos": partidos, "ganados": ganados, "empates": empates,
+        "perdidos": len(partidos) - ganados - empates, "puntos": 3 * ganados + empates,
+        "diferencia": sum(p.goles - p.recibidos for p in partidos),
+    })
 
 
 @login_required

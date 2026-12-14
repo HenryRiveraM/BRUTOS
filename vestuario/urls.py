@@ -15,6 +15,7 @@ urlpatterns = [
     path("vestuario/jornada/<int:pk>/", v.jornada, name="jornada"),
     path("vestuario/jornada/<int:pk>/<slug:tipo>/", v.accion, name="accion"),
     path("vestuario/pizarra/", v.pizarra, name="pizarra"),
+    path("vestuario/clasificacion/", v.camino, name="camino"),
     path("vestuario/plantel/", v.plantel, name="plantel"),
     path("vestuario/ranking/", v.ranking, name="ranking"),
     path("vestuario/ficha/<int:pk>/", v.ficha, name="ficha"),
