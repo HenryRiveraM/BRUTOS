@@ -14,6 +14,7 @@ POLERAS = [
 ]
 
 
+CHELAS_POR_DORSAL = {2: 2, 7: 1, 9: 4, 11: 1, 16: 2, 34: 2}
 FOTOS_DEBUT = {2: 21, 6: 19, 7: 33, 9: "mvp", 11: 35, 16: 20, 17: 18, 23: 30, 34: 32}
 
 
@@ -40,6 +41,7 @@ def resumen_plantel():
             presentes.update(p.pk for p in partidos if p.rival.casefold() == "alfa urban"
                              and timezone.localdate(p.inicio) == date(2026, 12, 13))
         tarjetas.append({
+            "chelas": CHELAS_POR_DORSAL.get(dorsal, 0),
             "nombre": "Sergi (Checho)" if dorsal == 2 else nombre,
             "dorsal": dorsal, "ficha": ficha, "presentes": len(presentes),
             "porcentaje": round(100 * len(presentes) / total) if total else None,

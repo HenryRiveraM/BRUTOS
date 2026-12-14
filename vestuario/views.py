@@ -122,7 +122,10 @@ def inicio(request):
 @login_required
 def plantel(request):
     tarjetas, total = resumen_plantel()
-    return render(request, "plantel.html", {"tarjetas": tarjetas, "total": total})
+    return render(request, "plantel.html", {
+        "tarjetas": tarjetas, "total": total,
+        "total_chelas": sum(t["chelas"] for t in tarjetas),
+    })
 
 
 @login_required

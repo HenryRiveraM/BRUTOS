@@ -3,7 +3,7 @@
 {% block contenido %}
 <p class="etiqueta"><i class="rayas"></i>Bruto FC · Fútbol 7</p>
 <h1>Nuestro plantel<span>.</span></h1>
-<p>{{ tarjetas|length }} jugadores · {{ total }} jornada{{ total|pluralize }} publicada{{ total|pluralize }}</p>
+<p>{{ tarjetas|length }} jugadores · {{ total }} jornada{{ total|pluralize }} publicada{{ total|pluralize }} · 🍺 <b>{{ total_chelas }} chela{{ total_chelas|pluralize }}</b></p>
 <a class="bot abrir-pizarra" href="{% url 'pizarra' %}">Armar alineaciones de fútbol 7 →</a>
 <div class="plantel">
   {% for t in tarjetas %}
@@ -13,6 +13,7 @@
       <h2><span>#{{ t.dorsal }}</span>
         {% if t.ficha and not user.is_staff %}<a href="{% url 'ficha' t.ficha.jugador.pk %}">{{ t.nombre }}&nbsp;↗</a>{% else %}{{ t.nombre }}{% endif %}
       </h2>
+      <p><span>🍺 Chelas</span><b>{{ t.chelas }}</b></p>
       <p>Asistencia <b>{% if total %}{{ t.porcentaje }}% · {{ t.presentes }}/{{ total }}{% else %}—{% endif %}</b></p>
       {% if t.ficha.historial %}
         <p>Nota media <b>{{ t.ficha.media|floatformat:1|default:"—" }}</b></p>
