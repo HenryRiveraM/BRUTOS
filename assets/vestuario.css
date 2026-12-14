@@ -54,6 +54,8 @@ summary { cursor: pointer; font-weight: 650; min-height: 32px; }
 details p { margin: 10px 0; }
 .qr { display: block; max-width: 170px; margin: 12px auto 0; }
 .fila, .partido { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--borde); color: var(--granate); }
+.bloque.fila { padding-inline: 16px; }
+.bloque.fila > span { white-space: nowrap; }
 .partido { justify-content: flex-start; }
 .partido > strong { margin-left: auto; white-space: nowrap; }
 .fecha { min-width: 60px; padding: 8px; background: var(--granate); color: white; text-align: center; text-transform: uppercase; font-size: .75rem; }
@@ -87,6 +89,7 @@ details p { margin: 10px 0; }
   .cabecera h1 { font-size: 3rem; }
   .numeros { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .numeros > div { padding: 12px; }
+  .bloque.fila { padding-inline: 12px; }
   .bloque { scroll-margin-top: 56px; }
   .ficha-cab img { width: 62px; height: 62px; }
 }
