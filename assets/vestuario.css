@@ -194,3 +194,19 @@ details p { margin: 10px 0; }
 .vest .puesto .destino { position: absolute; inset: 0; width: 100%; background: #ffdc8412; border: 1px dashed #ffe3a1; border-radius: 9px; }
 .vest .puesto .destino:hover, .vest .puesto .destino:focus-visible { background: #ffdc8440; }
 @media(max-width:380px) { .banca { padding: 10px; } .suplentes { gap: 4px; } }
+
+.espalda:is([data-polera="0"],[data-polera="4"],[data-polera="8"]) { --x: 146; }
+.espalda:is([data-polera="1"],[data-polera="5"],[data-polera="9"]) { --x: 408; }
+.espalda:is([data-polera="2"],[data-polera="6"],[data-polera="10"]) { --x: 669; }
+.espalda:is([data-polera="3"],[data-polera="7"],[data-polera="11"]) { --x: 924; }
+.espalda:is([data-polera="0"],[data-polera="1"],[data-polera="2"],[data-polera="3"]) { --y: 358; }
+.espalda:is([data-polera="4"],[data-polera="5"],[data-polera="6"],[data-polera="7"]) { --y: 672; }
+.espalda:is([data-polera="8"],[data-polera="9"],[data-polera="10"],[data-polera="11"]) { --y: 982; }
+.espalda[data-polera="12"] {
+  background: url('/assets/maceda-21.png') center bottom / 100% auto no-repeat;
+  clip-path: polygon(39% 1.5%,61% 1.5%,80% 8%,88% 13%,99% 39%,80% 45%,80% 94%,78% 96%,22% 96%,20% 94%,20% 45%,1% 39%,12% 13%,20% 8%);
+}
+.suplentes:has(> :nth-child(6):last-child) { grid-template-columns: repeat(6,minmax(0,1fr)); }
+@media(max-width: 480px) {
+  .suplentes:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}

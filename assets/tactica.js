@@ -39,10 +39,7 @@ if (tablero) {
     const id = Number(opcion.dataset.polera);
     camiseta.classList.toggle('espalda', id >= 0);
     camiseta.textContent = id >= 0 ? '' : opcion.value ? opcion.text.slice(0, 2).toUpperCase() : '+';
-    if (id >= 0) {
-      camiseta.style.setProperty('--x', [146, 408, 669, 924][id % 4]);
-      camiseta.style.setProperty('--y', [358, 672, 982][Math.floor(id / 4)]);
-    }
+    camiseta.dataset.polera = opcion.dataset.polera || '';
   }
 
   function elegirSuplente(opcion) {

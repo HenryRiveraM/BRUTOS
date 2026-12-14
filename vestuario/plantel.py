@@ -10,6 +10,7 @@ POLERAS = [
     (2, "Sergi", "Checho"), (4, "Nacho", ""), (6, "Seto", ""), (7, "Sebas", "Sebas7"),
     (8, "Toño", ""), (9, "Chichero", ""), (11, "Lucas", ""), (16, "Rivera", ""),
     (17, "Pofy", ""), (23, "Santi", ""), (34, "Xavi", ""), (77, "Brugui", ""),
+    (21, "Maceda", ""),
 ]
 
 
@@ -33,7 +34,6 @@ def resumen_plantel():
             "nombre": "Sergi (Checho)" if dorsal == 2 else nombre,
             "dorsal": dorsal, "ficha": ficha, "presentes": len(presentes),
             "porcentaje": round(100 * len(presentes) / total) if total else None,
-            "x": (146, 408, 669, 924)[indice % 4],
-            "y": (358, 672, 982)[indice // 4],
+            "polera": indice,
         })
-    return tarjetas, total
+    return sorted(tarjetas, key=lambda t: t["dorsal"]), total
