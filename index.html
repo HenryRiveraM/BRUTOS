@@ -9,6 +9,7 @@
   <link rel="icon" href="assets/escudo-oscuro.webp">
   <link rel="stylesheet" href="estilos.css">
   <script defer src="club.js"></script>
+  <script defer src="/assets/album.js"></script>
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -24,16 +25,29 @@
         <p class="etiqueta ceja"><i class="rayas" aria-hidden="true"></i>Bruto Fútbol Club</p>
         <h1 id="titular">Amigos<br>con garra<span>.</span></h1>
         <p class="entrada">Nos juntó la amistad. Ahora compartimos camiseta y las ganas de pasar de fase.</p>
-        <a class="boton" href="#historia">Conoce nuestra historia <span aria-hidden="true">↓</span></a>
+        <a class="boton" href="#debut">Ver fotos del debut <span aria-hidden="true">↓</span></a>
         <div class="paleta etiqueta"><i aria-hidden="true"></i>Granate · Negro · Crema</div>
       </div>
-      <figure class="foto-portada" aria-label="Detalles de nuestras camisetas">
-        <img id="detalle" width="800" height="900" src="assets/granate-detalle.webp" alt="Escudo BFC bordado sobre las rayas finas de la camiseta granate" fetchpriority="high">
+      <figure class="foto-portada" aria-label="Equipo y camisetas">
+        <img id="detalle" width="1800" height="1350" src="assets/debut/equipo.webp" alt="Los nueve Brutos del debut en la Canchita Negra" fetchpriority="high">
         <figcaption>
-          <div class="pie-foto" aria-live="polite" aria-atomic="true"><span class="contador" id="contador">01 / 02</span><span id="color">Camiseta granate</span></div>
-          <div class="controles" hidden><button type="button" aria-label="Ver camiseta anterior">←</button><button type="button" aria-label="Ver camiseta siguiente">→</button></div>
+          <div class="pie-foto" aria-live="polite" aria-atomic="true"><span class="contador" id="contador">01 / 03</span><span id="color">Nuestro debut</span></div>
+          <div class="controles" hidden><button type="button" aria-label="Ver foto anterior">←</button><button type="button" aria-label="Ver foto siguiente">→</button></div>
         </figcaption>
       </figure>
+    </section>
+    <section id="debut" class="seccion debut" data-album>
+      <div class="rotulo etiqueta"><i class="rayas"></i>13 dic 2026 · Canchita Negra</div>
+      <div class="relato">
+        <h2>Tres puntos<br>de oro<span>.</span></h2>
+        <div class="prosa"><p><b>Bruto FC 3 – 0 Alfa Urban</b> · Walkover</p>
+        <p>Alfa Urban no llegó. Nosotros ya estábamos de corto, así que aprovechamos la cancha entre amigos. El vestuario eligió a Chichero, nuestro 9, como Bruto del Día.</p></div>
+      </div>
+      <div class="postales">
+        <a href="/assets/debut/final.webp"><img loading="lazy" src="/assets/debut/final.webp" alt="Resultado final por walkover"></a>
+        <a href="/assets/debut/mvp.webp"><img loading="lazy" src="/assets/debut/mvp.webp" alt="Chichero, Bruto del Día"></a>
+      </div>
+      <div class="galeria-debut"></div>
     </section>
     <section class="historia seccion" id="historia" aria-labelledby="titulo-historia">
       <div class="rotulo etiqueta"><i class="rayas" aria-hidden="true"></i>Nuestra historia</div>

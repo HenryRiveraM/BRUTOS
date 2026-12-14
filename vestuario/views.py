@@ -21,7 +21,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .estadisticas import temporada
-from .plantel import POLERAS, resumen_plantel
+from .plantel import POLERAS, foto_debut, resumen_plantel
 from .forms import Alta, FechaJornada, Horario, NuevaJornada, Perfil, imagen_web
 from .models import (Alineacion, Comentario, Foto, Invitacion, Jugador, Nota, Participacion,
                      Partido, Reaccion, Ventana, Voto)
@@ -147,7 +147,7 @@ def ficha(request, pk):
     fichas, _, _ = temporada()
     if pk not in fichas:
         raise Http404
-    return render(request, "ficha.html", {"ficha": fichas[pk]})
+    return render(request, "ficha.html", {"ficha": fichas[pk], "foto": foto_debut(fichas[pk].jugador)})
 
 
 @solo_jugador
@@ -200,6 +200,8 @@ def jornada(request, pk):
             jugador.polera = por_nombre.get(jugador.nombre.strip().casefold(), por_dorsal.get(jugador.dorsal, -1))
     if p.publicado:
         fichas, premios, plantillas = temporada()
+        datos["debut"] = (p.rival.strip().casefold() == "alfa urban"
+                          and timezone.localdate(p.inicio).isoformat() == "2026-12-13")
         datos.update(ganadores=premios[pk], plantillas=plantillas[pk],
                      resultados=[(f.jugador, fila) for f in fichas.values() for fila in f.historial if fila["partido"].pk == pk])
     return render(request, "jornada.html", datos)

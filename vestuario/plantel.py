@@ -14,6 +14,15 @@ POLERAS = [
 ]
 
 
+FOTOS_DEBUT = {2: 21, 6: 19, 7: 33, 9: "mvp", 11: 35, 16: 20, 17: 18, 23: 30, 34: 32}
+
+
+def foto_debut(jugador):
+    nombre = jugador.nombre.strip().casefold()
+    dorsal = next((d for d, n, a in POLERAS if nombre and nombre in (n.casefold(), a.casefold())), jugador.dorsal)
+    return FOTOS_DEBUT.get(dorsal)
+
+
 def resumen_plantel():
     fichas, _, _ = temporada()
     partidos = list(Partido.objects.filter(publicado=True))
@@ -34,6 +43,6 @@ def resumen_plantel():
             "nombre": "Sergi (Checho)" if dorsal == 2 else nombre,
             "dorsal": dorsal, "ficha": ficha, "presentes": len(presentes),
             "porcentaje": round(100 * len(presentes) / total) if total else None,
-            "polera": indice,
+            "polera": indice, "foto": FOTOS_DEBUT.get(dorsal),
         })
     return sorted(tarjetas, key=lambda t: t["dorsal"]), total

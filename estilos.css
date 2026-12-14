@@ -108,3 +108,21 @@ nav .acceso { color: var(--crema); padding: 10px 14px; border: 1px solid #81766e
 @media (max-width: 580px) {
   header nav a[href="#club"], header nav a[href="#camisetas"] { display: none; }
 }
+
+body:has(.visor[open]) { overflow: hidden; }
+.visor { margin:auto; padding:0; border:0; background:#141414; color:white; max-width:96vw; max-height:96dvh; }
+.visor::backdrop { background:#000e; }
+.visor img { width: min(94vw,1100px); height: 80dvh; object-fit:contain; touch-action:pan-y pinch-zoom; }
+.visor div { display:flex; justify-content:center; align-items:center; gap:16px; padding:6px; }
+.visor button { padding:0; border:1px solid #fff6; border-radius:50%; width:44px; height:44px; font-size:24px; background:#222; color:white; cursor:pointer; }
+.visor button:hover { background:var(--granate); }
+.foto-portada > img[src$="equipo.webp"] { object-fit:contain; object-position:center; background:#191919; }
+.debut { background:#ebe3d7; }
+.postales,.galeria-debut { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:28px; }
+.postales img,.galeria-debut img { width:100%; display:block; aspect-ratio:1; object-fit:cover; }
+.postales img { aspect-ratio:3/4; object-fit:contain; background:#141414; }
+.galeria-debut { grid-template-columns:repeat(4,1fr); margin-top:10px; }
+.galeria-debut a,.postales a { overflow:hidden; cursor:zoom-in; }
+.galeria-debut img { transition:transform .25s; }
+.galeria-debut a:hover img { transform:scale(1.05); }
+@media(max-width:650px) { .galeria-debut { grid-template-columns:repeat(2,1fr); gap:6px; } }

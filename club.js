@@ -1,4 +1,5 @@
 const camisetas = [
+  { color: 'Nuestro debut', archivo: 'debut/equipo' },
   { color: 'granate', archivo: 'granate' },
   { color: 'negra', archivo: 'negra' }
 ];
@@ -9,10 +10,10 @@ let actual = 0;
 function cambiarCamiseta(paso) {
   actual = (actual + paso + camisetas.length) % camisetas.length;
   const camiseta = camisetas[actual];
-  detalle.src = 'assets/' + camiseta.archivo + '-detalle.webp';
-  detalle.alt = 'Escudo BFC bordado sobre las rayas finas de la camiseta ' + camiseta.color;
-  document.querySelector('#contador').textContent = '0' + (actual + 1) + ' / 02';
-  document.querySelector('#color').textContent = 'Camiseta ' + camiseta.color;
+  detalle.src = 'assets/' + camiseta.archivo + (actual ? '-detalle.webp' : '.webp');
+  detalle.alt = !actual ? 'Los nueve Brutos del debut en la Canchita Negra' : 'Escudo BFC bordado sobre las rayas finas de la camiseta ' + camiseta.color;
+  document.querySelector('#contador').textContent = '0' + (actual + 1) + ' / 03';
+  document.querySelector('#color').textContent = actual ? 'Camiseta ' + camiseta.color : camiseta.color;
 }
 
 const [anterior, siguiente] = controles.querySelectorAll('button');
