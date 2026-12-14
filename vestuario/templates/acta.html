@@ -1,5 +1,6 @@
 {% extends "base.html" %}{% block title %}Gestionar jornada{% endblock %}{% block contenido %}
 <a class="enlace" href="{% url 'gestion' %}">← Panel del club</a><h1>vs. {{ p.rival }}<span>.</span></h1><p>{{ p.inicio|date:"d M Y · H:i" }} · {{ p.cancha }} · Fútbol {{ p.formato }}</p>
+{% include "reales.html" %}
 
 <details class="edicion-fecha">
   <summary>Editar fecha y hora</summary>

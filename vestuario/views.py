@@ -24,7 +24,7 @@ from .estadisticas import temporada
 from .plantel import POLERAS, dorsal_plantel, foto_debut, resumen_plantel
 from .forms import RIVALES_FUTGOL
 from .forms import Alta, FechaJornada, Horario, NuevaJornada, Perfil, imagen_web
-from .models import (Alineacion, Comentario, Foto, Invitacion, Jugador, Nota, Participacion,
+from .models import (Alineacion, AlineacionReal, Comentario, Foto, Invitacion, Jugador, Nota, Participacion,
                      Partido, Reaccion, Ventana, Voto)
 
 FORMACIONES = {5: ["1-2-1", "2-2"], 7: ["2-3-1", "3-2-1", "2-2-2", "3-1-2", "1-3-2", "2-1-2-1"], 8: ["3-3-1", "2-3-2"], 11: ["4-3-3", "4-4-2"]}
@@ -471,3 +471,46 @@ def eliminar_jornada(request, pk):
         messages.success(request, f"Eliminaste la jornada contra {rival}.")
         return redirect("gestion")
     return render(request, "eliminar_jornada.html", {"p": get_object_or_404(Partido, pk=pk)})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def alineacion_real(request, pk, esquema_id=None):
+    p = get_object_or_404(Partido, pk=pk)
+    editar = request.user.is_staff
+    if not editar and (not p.publicado or not esquema_id or request.method == "POST"):
+        raise PermissionDenied
+    equipo = get_object_or_404(p.esquemas_reales, pk=esquema_id) if esquema_id else AlineacionReal(partido=p)
+    jugadores = [{"pk": d, "nombre": n, "polera": i} for i, (d, n, _) in enumerate(POLERAS)]
+    dorsales = {j["pk"] for j in jugadores}
+    esquemas = FORMACIONES[p.formato]
+    if request.method == "POST":
+        if request.POST.get("accion") == "quitar" and equipo.pk:
+            equipo.delete()
+            messages.success(request, "Alineación retirada.")
+            return redirect("acta", pk)
+        equipo.nombre = request.POST.get("nombre", "").strip()
+        equipo.formacion = request.POST.get("formacion", "")
+        try:
+            puestos = [int(x) for x in request.POST.getlist("puestos")]
+            capitan = int(request.POST["capitan"]) if request.POST.get("capitan") else None
+            equipo.puestos = puestos
+            equipo.dorsal_capitan = capitan
+            if not equipo.nombre or len(equipo.nombre) > 60 or equipo.formacion not in esquemas:
+                raise ValidationError("Revisa el nombre y la formación.")
+            if len(puestos) != p.formato or len(set(puestos)) != p.formato or not set(puestos) <= dorsales:
+                raise ValidationError("Elige un jugador distinto del plantel en cada puesto.")
+            if capitan is not None and capitan not in puestos:
+                raise ValidationError("El capitán debe estar en cancha.")
+            equipo.save()
+            messages.success(request, "Alineación guardada en la jornada.")
+            return redirect("acta", pk)
+        except ValueError:
+            messages.error(request, "Completa todos los puestos con jugadores del plantel.")
+        except ValidationError as error:
+            messages.error(request, error.messages[0])
+    puestos = equipo.puestos or []
+    return render(request, "alineacion_real.html", {
+        "p": p, "equipo": equipo, "oficial": True, "jugadores": jugadores,
+        "formaciones": esquemas, "puestos": puestos if len(puestos) == p.formato else [None] * p.formato,
+    })

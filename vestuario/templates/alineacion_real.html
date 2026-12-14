@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Alineación vs. {{ p.rival }}{% endblock %}
+{% block contenido %}
+<section class="pizarra">
+  {% if user.is_staff %}<a class="enlace" href="{% url 'acta' p.pk %}">← Gestionar jornada</a>
+  {% else %}<a class="enlace" href="{% url 'jornada' p.pk %}">← Jornada</a>{% endif %}
+  <p class="etiqueta">vs. {{ p.rival }} · {{ p.inicio|date:"d M Y" }}</p>
+  <h1>{{ equipo.nombre|default:"Alineación real" }}<span>.</span></h1>
+  {% if user.is_staff %}<p>El primer puesto es el arco. Puedes cambiar jugadores tocando las poleras. El equipo verá esta alineación cuando la jornada esté publicada.</p>{% endif %}
+  <form class="formulario tactica" method="post">
+    {% if user.is_staff %}
+      {% csrf_token %}
+      <label>Nombre de la alineación<input name="nombre" required maxlength="60" value="{{ equipo.nombre }}" placeholder="Ej. Primer tiempo"></label>
+    {% endif %}
+    <fieldset {% if not user.is_staff %}disabled{% endif %}>
+      {% include "campo.html" %}
+    </fieldset>
+    {% if user.is_staff %}<button>Guardar alineación</button>{% endif %}
+  </form>
+  {% if user.is_staff and equipo.pk %}
+    <details><summary>Quitar esta alineación</summary>
+      <form method="post">{% csrf_token %}<button class="secundario" name="accion" value="quitar">Confirmar eliminación</button></form>
+    </details>
+  {% endif %}
+</section>
+<script defer src="/assets/tactica.js"></script>
+{% endblock %}

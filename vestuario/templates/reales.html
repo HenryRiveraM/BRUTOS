@@ -1,0 +1,14 @@
+{% with reales=p.esquemas_reales.all %}
+{% if user.is_staff or reales %}
+<section class="bloque">
+  <h2>Alineaciones reales</h2>
+  {% for a in reales %}
+    <a class="fila" href="{% url 'real' p.pk a.pk %}"><b>{{ a.nombre }}</b><span>{{ a.formacion }} ↗</span></a>
+  {% endfor %}
+  {% if user.is_staff %}
+    <p>Registra cómo jugó Bruto FC en cada momento del partido. No modifica el acta ni los puntos del fantasy.</p>
+    <a class="bot" href="{% url 'nueva_real' p.pk %}">+ Añadir alineación</a>
+  {% endif %}
+</section>
+{% endif %}
+{% endwith %}

@@ -125,3 +125,15 @@ class Reaccion(models.Model):
     autor = models.ForeignKey(Jugador, on_delete=models.CASCADE)
     class Meta:
         unique_together = ("partido", "autor")
+
+
+class AlineacionReal(models.Model):
+    partido = models.ForeignKey(Partido, on_delete=models.CASCADE, related_name="esquemas_reales")
+    nombre = models.CharField(max_length=60)
+    formacion = models.CharField(max_length=12)
+    # Dorsales del plantel, incluidos jugadores sin cuenta, empezando por el arco.
+    puestos = models.JSONField()
+    dorsal_capitan = models.PositiveSmallIntegerField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["id"]

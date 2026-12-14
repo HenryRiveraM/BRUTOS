@@ -7,4 +7,4 @@
   <div class="suplentes"></div>
 </section>
 {% endif %}
-<label>Capitán<select name="capitan" required><option value="">Elige un titular</option>{% for j in jugadores %}<option value="{{ j.pk }}" {% if equipo.capitan_id == j.pk %}selected{% endif %}>{{ j.nombre }}</option>{% endfor %}</select></label>
+<label>Capitán<select name="capitan" {% if not oficial %}required{% endif %}><option value="">{% if oficial %}Sin especificar{% else %}Elige un titular{% endif %}</option>{% for j in jugadores %}<option value="{{ j.pk }}" {% if equipo.capitan_id == j.pk or equipo.dorsal_capitan == j.pk %}selected{% endif %}>{{ j.nombre }}</option>{% endfor %}</select></label>
