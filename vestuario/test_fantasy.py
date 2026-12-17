@@ -1,0 +1,74 @@
+from datetime import timedelta
+
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from .fantasy import calcular_equipo, puntuar
+from .models import EquipoFantasy, Jugador, Partido, Participacion, MercadoFantasy
+
+
+class FantasyTests(TestCase):
+    def setUp(self):
+        self.url = reverse("fantasy")
+        self.admin = Jugador.objects.create(username="staff", is_staff=True)
+        self.a = Jugador.objects.create(username="Rivera")
+        self.b = Jugador.objects.create(username="Checho")
+        self.ahora = timezone.datetime(2026, 12, 17, 12, tzinfo=timezone.get_current_timezone())
+        from unittest.mock import patch
+        reloj = patch("django.utils.timezone.now", return_value=self.ahora)
+        reloj.start()
+        self.addCleanup(reloj.stop)
+        debut = Partido.objects.create(pk=1, rival="Alfa Urban", inicio=timezone.datetime(
+            2026, 12, 13, 12, tzinfo=timezone.get_current_timezone()), publicado=True, goles=3, recibidos=0)
+        Participacion.objects.create(partido=debut, jugador=self.a, jugo=True, goles=3)
+        self.p = Partido.objects.create(pk=2, rival="Sport Matozoide", inicio=self.ahora + timedelta(days=2))
+        self.data = dict(partido=2, formacion="2-3-1", puestos=[6, 16, 2, 7, 11, 9, 23], reservas=[17, 34])
+        self.client.force_login(self.a)
+
+    def test_compartido_y_cierre(self):
+        self.assertFalse(self.client.get(self.url).context["tabla"])
+        for user in (self.a, self.b):
+            self.client.force_login(user)
+            self.client.post(self.url, self.data)
+        self.assertEqual(EquipoFantasy.objects.count(), 2)
+        self.assertEqual(self.p.mercado.precios["16"], 12)
+        self.p.inicio = self.ahora - timedelta(minutes=1)
+        self.p.save()
+        self.client.post(self.url, dict(self.data, formacion="3-2-1"))
+        self.assertEqual(EquipoFantasy.objects.filter(formacion="2-3-1").count(), 2)
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(reverse("acta", args=[2])), "Posiciones y sanciones")
+        self.client.post(reverse("acta", args=[2]), {"accion": "acta", "goles": 1, "recibidos": 0,
+            f"jugo_{self.a.pk}": "on", "extras_fantasy": 1, "rol_16": "Defensa", "extra_17": 1, "goles_17": 1})
+        self.client.post(reverse("acta", args=[2]), {"accion": "publicar"})
+        r = self.client.get(self.url)
+        self.assertEqual([pts for _, pts in r.context["tabla"]], [13, 13])
+        self.assertContains(r, "Pep Guardiola")
+
+    def test_validacion_y_fichajes(self):
+        self.client.post(self.url, dict(self.data, reservas=[16, 9]))
+        self.client.post(self.url, dict(self.data, partido=1))
+        self.client.post(self.url, dict(self.data, reservas=[0, 99]))
+        self.assertFalse(EquipoFantasy.objects.exists())
+        m = MercadoFantasy.objects.create(partido=self.p, precios={str(i): 12 for i in range(100)})
+        self.client.post(self.url, self.data)
+        self.assertFalse(EquipoFantasy.objects.exists())
+        m.precios = {}
+        m.save()
+        self.client.post(self.url, self.data)
+        self.p.inicio = self.ahora - timedelta(minutes=1)
+        self.p.save()
+        nuevo = Partido.objects.create(pk=3, inicio=self.ahora + timedelta(days=3))
+        self.client.post(self.url, dict(self.data, partido=3, puestos=[4, 8, 77, 7, 11, 9, 23]))
+        self.assertFalse(nuevo.equipos_fantasy.exists())
+        self.client.post(self.url, dict(self.data, partido=3, reservas=[4, 8]))
+        self.assertEqual(nuevo.equipos_fantasy.count(), 1)
+
+    def test_puntos(self):
+        self.assertEqual(puntuar(dict(goles=1, asistencias=1, nota=9.1, premio=True),
+                                 dict(rol="Arquero", amarillas=1, penales=1), 0), 20)
+        equipo = EquipoFantasy(dorsales=[6, 16, 2, 7, 11, 9, 23, 17, 34])
+        total, detalle = calcular_equipo(equipo, {16: 0, 17: 7, 34: -1})
+        self.assertEqual(total, 6)
+        self.assertEqual([j for _, j, _ in detalle[:3]], ["Pofy", "Rivera", "Xavi"])

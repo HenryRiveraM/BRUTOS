@@ -1,6 +1,7 @@
 {% extends "base.html" %}{% block title %}Administrar club{% endblock %}{% block contenido %}
 <p class="etiqueta"><i class="rayas"></i>Administración</p><h1>Panel del club<span>.</span></h1>
 <a class="bloque fila" href="{% url 'camino' %}"><b>Camino a la clasificación</b><span>Top 32 →</span></a>
+<a class="bloque fila" href="{% url 'fantasy' %}"><b>Bruto Fantasy</b><span>Ver liga →</span></a>
 <div class="dupla"><section class="bloque"><h2>Nueva jornada</h2><script defer src="/assets/rival.js"></script><form method="post" class="formulario">{% csrf_token %}{{ form.as_p }}<button>Crear jornada</button></form></section>
 <section class="bloque"><h2>Invitar al plantel</h2><p>Cada enlace sirve para un jugador y vence en siete días. Comparte el enlace o muestra su QR.</p><form method="post" action="{% url 'invitar' %}">{% csrf_token %}<button>Crear invitación</button></form>
 {% for i in invitaciones %}<details><summary>Invitación {{ forloop.revcounter }} · hasta {{ i.vence|date:"d M" }}</summary>

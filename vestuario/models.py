@@ -137,3 +137,21 @@ class AlineacionReal(models.Model):
 
     class Meta:
         ordering = ["id"]
+
+
+class MercadoFantasy(models.Model):
+    partido = models.OneToOneField(Partido, on_delete=models.CASCADE, related_name="mercado")
+    precios = models.JSONField(default=dict)
+    incidencias = models.JSONField(default=dict)
+
+
+class EquipoFantasy(models.Model):
+    partido = models.ForeignKey(Partido, on_delete=models.CASCADE, related_name="equipos_fantasy")
+    entrenador = models.ForeignKey(Jugador, on_delete=models.CASCADE)
+    formacion = models.CharField(max_length=12)
+    # Siete titulares en orden de la cancha y dos reservas en orden de ingreso.
+    dorsales = models.JSONField()
+    costes = models.JSONField()
+
+    class Meta:
+        unique_together = ("partido", "entrenador")

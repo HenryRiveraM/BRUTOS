@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Bruto Fantasy{% endblock %}
+{% block contenido %}
+<div class="fantasy">
+<p class="etiqueta"><i class="rayas"></i>Liga del vestuario · Desde la fecha 2</p>
+<h1>Bruto Fantasy<span>.</span></h1>
+<div class="fantasy-nav">{% if not user.is_staff %}<a href="#equipo">Mi equipo</a>{% endif %}<a href="#mercado">Mercado</a><a href="#tabla">Clasificación</a><a href="#fechas">Jornadas</a><a href="#premios">Premios</a></div>
+<section class="bloque premio" id="equipo">
+{% if proxima %}<p class="etiqueta">Fecha {{ proxima.numero }} · Mercado abierto</p>
+<h2>vs. {{ proxima.rival }}</h2>
+<p>Cierre el {{ proxima.inicio|date:"l d M · H:i" }} (Bolivia) o al inicio si se reprograma.</p>
+{% if not user.is_staff %}<p><b>{% if confirmado %}Equipo confirmado · Puedes editarlo hasta el cierre.{% elif anteriores %}Confirma tu equipo para esta fecha, aunque repitas los nueve.{% else %}Elige siete titulares y dos reservas. Puedes ficharte a ti mismo.{% endif %}</b></p>{% endif %}
+{% else %}<h2>Mercado cerrado</h2><p>El mercado vuelve a abrir cuando haya una próxima jornada programada.</p>{% endif %}
+</section>
+{% if proxima and not user.is_staff %}
+<form method="post" class="tactica" id="fantasy-form">
+{% csrf_token %}<input type="hidden" name="partido" value="{{ proxima.pk }}">
+<div class="saldo"><strong id="disponible">100 M</strong><span id="fichados"></span><span id="cambios"></span></div>
+<p>Toca un puesto o elige una polera del mercado y luego su lugar en la cancha. Puedes repetir jugadores de otros entrenadores.</p>
+{% include "campo.html" %}
+<div class="dos">{% for reserva in reservas %}
+<label>Reserva {{ forloop.counter }}<select required name="reservas"><option value="">Elegir</option>{% for j in jugadores %}<option value="{{ j.pk }}" {% if reserva == j.pk %}selected{% endif %}>{{ j.nombre }} · {{ j.coste }} M</option>{% endfor %}</select></label>
+{% endfor %}</div>
+<p role="status" id="revision"></p>
+<button type="submit">{% if confirmado %}Guardar cambios{% else %}Confirmar equipo{% endif %}</button>
+</form>
+{{ costes|json_script:"costes" }}{{ anteriores|json_script:"anteriores" }}
+<script defer src="/assets/tactica.js?v=f1"></script>
+<script defer src="/assets/fantasy.js"></script>
+{% endif %}
+<section id="mercado" class="bloque">
+<h2>Mercado</h2>
+<p>100 M por equipo. Primer armado libre, después hasta dos incorporaciones por fecha. Los precios se fijan al primer fichaje de la jornada. Mantienes el coste de quienes continúan en tu equipo.</p>
+<div class="lista-precios">{% for j in jugadores %}
+<div class="fila"><div class="espalda" data-polera="{{ j.polera }}"></div>
+<span><b>{{ j.nombre }}</b><small> #{{ j.pk }}{% if not j.registrado %} · Sin cuenta{% endif %}</small></span>
+<strong>{{ j.precio }} M{% if j.precio != j.coste %}<small>Tu coste {{ j.coste }} M</small>{% endif %}</strong></div>
+{% endfor %}</div>
+<details><summary>Reglas y puntuación</summary>
+<p>Solo se puntúa desde la fecha 2 al publicar el acta. Si falta un titular, entra la primera reserva que jugó, luego la segunda. Se cuentan hasta siete jugadores, sin multiplicadores.</p>
+<p>Jugar +2 · Gol +5 · Asistencia +3 · Bruto del Día +5 · Nota superior a 9 +3.</p>
+<p>Arco en cero según la posición real registrada en el acta, arquero +5 y defensa +4. Amarilla −1 · Roja −3 · Autogol −2 · Penal fallado −2.</p>
+<p>El debut fija el precio inicial en 8 M para quienes no jugaron y 9 M más 1 M por cada tres puntos individuales para quienes jugaron, hasta 15 M. Cada fecha, sumar al menos 5 puntos sube el precio 1 M y sumar menos de 2 lo baja 1 M. Los valores se ajustan para que siempre se pueda armar un equipo.</p>
+</details>
+</section>
+<section class="bloque" id="tabla"><h2>Clasificación Fantasy</h2>
+{% for entrenador,total in tabla %}<div class="fila"><b>{{ forloop.counter }}. {{ entrenador.nombre }}</b><strong>{{ total }} pts</strong></div>{% empty %}<p>Todos arrancan con 0 puntos. La tabla se actualizará al publicar la segunda jornada.</p>{% endfor %}</section>
+<section class="bloque" id="fechas"><h2>Jornadas</h2>
+{% for p in fechas %}<h3>Fecha {{ p.numero }} · {{ p.rival }}</h3><p>{{ p.inicio|date:"d M · H:i" }} · {% if p.publicado %}Final{% elif p == proxima %}Mercado abierto{% else %}Pendiente{% endif %}</p>
+{% if p.mio %}<p><b>Tu equipo · {{ p.mio.formacion }}</b></p><p>{{ p.nombres|slice:":7"|join:", " }} · Reservas {{ p.nombres|slice:"7:"|join:", " }}</p>{% endif %}
+{% for entrenador,total,detalle in p.resultados %}<details><summary>{{ entrenador.nombre }} · {{ total }} pts</summary>
+{% for titular,jugador,valor in detalle %}<div class="fila"><span>{{ titular }}{% if not jugador %} · Ausente{% elif jugador != titular %} → {{ jugador }}{% endif %}</span><b>{{ valor }} pts</b></div>{% endfor %}
+</details>{% empty %}<p>{% if p.publicado %}Sin equipos confirmados.{% else %}Los puntos aparecerán al publicar el resultado.{% endif %}</p>{% endfor %}
+{% empty %}<p>Esperando la segunda jornada.</p>{% endfor %}</section>
+<section class="bloque" id="premios"><h2>Premios</h2>
+{% if ultima %}<p>Fecha {{ ultima.numero }} · {{ ultima.rival }}</p>
+{% for nombre,ganadores in premios %}<div class="fila"><b>{{ nombre }}</b><span>{{ ganadores }}</span></div>{% endfor %}
+{% else %}<p>Desde la segunda fecha destacamos al mejor entrenador, al último, al fichaje más rentable en puntos y al titular con menor puntaje.</p>{% endif %}
+</section>
+</div>
+{% endblock %}

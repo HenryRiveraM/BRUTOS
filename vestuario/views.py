@@ -21,13 +21,13 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .estadisticas import temporada
-from .plantel import POLERAS, dorsal_plantel, foto_debut, resumen_plantel
+from .fantasy import DEBUT, filas_acta, guardar_incidencias
+from .plantel import FORMACIONES, POLERAS, dorsal_plantel, foto_debut, resumen_plantel
 from .forms import RIVALES_FUTGOL
 from .forms import Alta, FechaJornada, Horario, NuevaJornada, Perfil, imagen_web
 from .models import (Alineacion, AlineacionReal, Comentario, Foto, Invitacion, Jugador, Nota, Participacion,
                      Partido, Reaccion, Ventana, Voto)
 
-FORMACIONES = {5: ["1-2-1", "2-2"], 7: ["2-3-1", "3-2-1", "2-2-2", "3-1-2", "1-3-2", "2-1-2-1"], 8: ["3-3-1", "2-3-2"], 11: ["4-3-3", "4-4-2"]}
 
 
 def publico(request, archivo):
@@ -349,6 +349,7 @@ def qr(request, codigo):
 
 
 def guardar_acta(p, data, jugadores):
+    extras = guardar_incidencias(p, data, jugadores) or {}
     goles = entero(data.get("goles"))
     recibidos = entero(data.get("recibidos"))
     previos = set(p.plantel.filter(jugo=True, jugador__is_staff=False).values_list("jugador_id", flat=True))
@@ -363,7 +364,10 @@ def guardar_acta(p, data, jugadores):
         if not jugo and (g or a):
             raise ValidationError("Marca como participante a quien tenga goles o asistencias.")
         filas.append((jugador, jugo, g, a))
-    if sum(x[2] for x in filas) > goles or sum(x[3] for x in filas) > goles:
+    externos = [x for x in extras.values() if x["externo"]]
+    if (sum(x[2] for x in filas) + sum(x["goles"] for x in externos) > goles
+            or sum(x[3] for x in filas) + sum(x["asistencias"] for x in externos) > goles
+            or sum(x["autogoles"] for x in extras.values()) > recibidos):
         raise ValidationError("Revisa el marcador y los goles o asistencias asignados.")
     for jugador, jugo, g, a in filas:
         Participacion.objects.update_or_create(partido=p, jugador=jugador, defaults=dict(jugo=jugo, goles=g, asistencias=a))
@@ -461,7 +465,7 @@ def acta(request, pk):
         programada = bool(ventana and ahora < ventana.abre and (ventana.cierra is None or ventana.abre < ventana.cierra))
         formularios.append({"tipo": tipo, "nombre": nombre, "abierta": abierta, "programada": programada,
                             "ventana": ventana, "motivo": requisito_inicio(p, tipo, ahora, participantes)})
-    return render(request, "acta.html", {"p": p, "fecha": FechaJornada(instance=p), "formularios": formularios, "filas": [(j, participacion.get(j.pk)) for j in jugadores],
+    return render(request, "acta.html", {"p": p, "extras": filas_acta(p, jugadores) if timezone.localdate(p.inicio) > DEBUT else [], "fecha": FechaJornada(instance=p), "formularios": formularios, "filas": [(j, participacion.get(j.pk)) for j in jugadores],
                   "fotos": p.fotos.only("id").order_by("id")})
 
 

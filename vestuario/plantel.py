@@ -5,6 +5,8 @@ from django.utils import timezone
 from .estadisticas import temporada
 from .models import Partido
 
+FORMACIONES = {5: ["1-2-1", "2-2"], 7: ["2-3-1", "3-2-1", "2-2-2", "3-1-2", "1-3-2", "2-1-2-1"], 8: ["3-3-1", "2-3-2"], 11: ["4-3-3", "4-4-2"]}
+
 # Orden de las poleras en la lámina del club.
 POLERAS = [
     (2, "Sergi", "Checho"), (4, "Nacho", ""), (6, "Seto", ""), (7, "Sebas", "Sebas7"),

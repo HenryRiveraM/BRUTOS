@@ -1,8 +1,10 @@
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 from . import views as v
+from .fantasy import fantasy
 
 urlpatterns = [
+    path("vestuario/fantasy/", fantasy, name="fantasy"),
     path("", v.publico, {"archivo": "index.html"}, name="club"),
     path("club.js", v.publico, {"archivo": "club.js"}),
     path("estilos.css", v.publico, {"archivo": "estilos.css"}),

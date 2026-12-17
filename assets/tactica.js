@@ -105,7 +105,7 @@ if (tablero) {
         const opcion = select.selectedOptions[0];
         const rol = fila === 0 ? 'Arquero' : fila === 1 ? 'Defensa' : fila === filas.length - 1 ? 'Ataque' : 'Medio';
         select.setAttribute('aria-label', rol + ' ' + (i + 1));
-        puesto.querySelector('.leyenda-puesto').textContent = select.value ? opcion.text : rol;
+        puesto.querySelector('.leyenda-puesto').textContent = select.value ? opcion.text.split(' · ')[0] : rol;
         puesto.classList.toggle('lider', !!select.value && capitan.value === select.value);
         vestir(puesto.querySelector('.camiseta'), opcion);
       }
@@ -114,7 +114,7 @@ if (tablero) {
     anteriores = controles.map(c => c.value);
     if (siete) {
       if (banca) dibujarBanca();
-      for (const opcion of capitan.options) opcion.hidden = !!opcion.value && !anteriores.includes(opcion.value);
+      for (const opcion of capitan.options || []) opcion.hidden = !!opcion.value && !anteriores.includes(opcion.value);
     }
   }
 

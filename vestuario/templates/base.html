@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#191919"><meta name="robots" content="noindex,nofollow">
 <title>{% block title %}Vestuario{% endblock %} · Bruto FC</title>
-<link rel="icon" href="/assets/escudo-oscuro.webp"><link rel="stylesheet" href="/estilos.css"><link rel="stylesheet" href="/assets/vestuario.css">
+<link rel="icon" href="/assets/escudo-oscuro.webp"><link rel="stylesheet" href="/estilos.css"><link rel="stylesheet" href="/assets/vestuario.css?v=f1">
 </head><body class="vest">
 <a class="skip" href="#principal">Saltar al contenido</a>
 <header><a class="marca" href="/"><img src="/assets/escudo-claro.webp" width="38" height="38" alt="">Bruto FC</a>
@@ -12,6 +12,7 @@
 <a href="{% url 'vestuario' %}" {% if request.resolver_match.url_name == 'vestuario' %}aria-current="page"{% endif %}>Inicio</a>
 <a href="{% url 'jornadas' %}" {% if request.resolver_match.url_name == 'jornadas' or request.resolver_match.url_name == 'jornada' %}aria-current="page"{% endif %}>Jornadas</a>
 <a href="{% url 'plantel' %}" {% if request.resolver_match.url_name == 'plantel' %}aria-current="page"{% endif %}>Plantel</a>
+<a href="{% url 'fantasy' %}" {% if request.resolver_match.url_name == 'fantasy' %}aria-current="page"{% endif %}>Fantasy</a>
 <a href="{% url 'ranking' %}" {% if request.resolver_match.url_name == 'ranking' %}aria-current="page"{% endif %}>Ranking</a>
 <a href="{% url 'ficha' user.pk %}" {% if request.resolver_match.url_name == 'ficha' %}aria-current="page"{% endif %}>Mi ficha</a></nav>{% endif %}
 <main id="principal" class="interior">

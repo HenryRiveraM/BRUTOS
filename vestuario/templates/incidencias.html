@@ -1,0 +1,22 @@
+<details>
+  <summary>Fantasy · Posiciones y sanciones</summary>
+  <input type="hidden" name="extras_fantasy" value="1">
+  <p>Para el arco en cero indica quién jugó de arquero o defensa. Marca aquí a los jugadores sin cuenta que participaron. Estos datos solo cuentan para Fantasy.</p>
+  {% for d,nombre,cuenta,f in extras %}
+    <details><summary>#{{ d }} · {{ nombre }}{% if not cuenta %} · Sin cuenta{% endif %}</summary>
+    {% if not cuenta %}
+      <label><input type="checkbox" name="extra_{{ d }}" {% if f.externo %}checked{% endif %}> Jugó</label>
+      <div class="dos">
+        <label>Goles<input type="number" name="goles_{{ d }}" min="0" max="99" value="{{ f.goles|default:0 }}"></label>
+        <label>Asistencias<input type="number" name="asistencias_{{ d }}" min="0" max="99" value="{{ f.asistencias|default:0 }}"></label>
+      </div>
+    {% endif %}
+    <label>Posición real<select name="rol_{{ d }}"><option value="">Otra o sin indicar</option><option {% if f.rol == "Arquero" %}selected{% endif %}>Arquero</option><option {% if f.rol == "Defensa" %}selected{% endif %}>Defensa</option></select></label>
+    <div class="dos">
+      <label>Amarillas<input type="number" name="amarillas_{{ d }}" min="0" max="2" value="{{ f.amarillas|default:0 }}"></label>
+      <label>Rojas<input type="number" name="rojas_{{ d }}" min="0" max="1" value="{{ f.rojas|default:0 }}"></label>
+      <label>Autogoles<input type="number" name="autogoles_{{ d }}" min="0" max="99" value="{{ f.autogoles|default:0 }}"></label>
+      <label>Penales fallados<input type="number" name="penales_{{ d }}" min="0" max="99" value="{{ f.penales|default:0 }}"></label>
+    </div></details>
+  {% endfor %}
+</details>
