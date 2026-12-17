@@ -255,3 +255,22 @@ details p { margin: 10px 0; }
   .vest nav.banda { overflow-x:auto; justify-content:space-between; white-space:nowrap; }
   .fantasy .saldo { top:44px; font-size:.78rem; gap:6px; z-index:1; }
 }
+
+.insignias { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:12px; margin:18px 0; }
+.insignia { border:1px solid var(--borde); padding:16px; display:flex; flex-direction:column; gap:6px; }
+.insignia span { font-size:1.8rem; filter:grayscale(1); }
+.insignia progress { width:100%; height:14px; margin-top:auto; accent-color:var(--granate); }
+.insignia.ganada { background:var(--granate); color:#fffaf2; }
+.insignia.ganada span { filter:none; }
+.insignia.ganada progress { accent-color:#e4c49f; }
+.tendencia { display:flex; overflow-x:auto; gap:12px; margin:16px 0; }
+.tendencia a { min-width:64px; display:grid; justify-items:center; align-content:end; gap:6px; }
+.tendencia i { width:26px; background:var(--granate); }
+.signo { display:inline-grid; place-items:center; width:2em; height:2em; margin-right:8px; background:#514840; color:white; font-weight:700; }
+.signo-G { background:#21583b; }
+.signo-P { background:var(--granate); }
+@media(max-width:520px) {
+  .insignias { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .insignia { padding:10px; overflow-wrap:anywhere; }
+}
+.vest .insignia.ganada small { color:#fffaf2; }

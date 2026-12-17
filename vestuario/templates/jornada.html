@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}Bruto FC vs. {{ p.rival }}{% endblock %}{% block contenido %}
-<a class="enlace" href="{% url 'jornadas' %}">← Jornadas</a><section class="marcador"><p class="etiqueta"><i class="rayas"></i>{% if p.publicado %}Resultado final{% if debut %} · Walkover{% endif %}{% else %}Jornada{% endif %} · Fútbol {{ p.formato }}</p><h1>Bruto FC <small>vs.</small> {{ p.rival }}<span>.</span></h1>
+<a class="enlace" href="{% url 'jornadas' %}">← Jornadas</a><section class="marcador"><p class="etiqueta"><i class="rayas"></i>{% if p.publicado %}Resultado final{% if walkover %} · Walkover{% endif %}{% else %}Jornada{% endif %} · Fútbol {{ p.formato }}</p><h1>Bruto FC <small>vs.</small> {{ p.rival }}<span>.</span></h1>
 {% if p.publicado %}<b class="resultado">{{ p.goles }} – {{ p.recibidos }}</b>{% endif %}<p>{{ p.inicio|date:"l d M · H:i" }} · {{ p.cancha }}</p>
 {% if user.is_staff %}<a href="{% url 'acta' p.pk %}">Administrar jornada ↗</a>{% endif %}</section>
 {% if p.publicado %}

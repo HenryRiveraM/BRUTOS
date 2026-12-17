@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Estadísticas avanzadas{% endblock %}
+{% block contenido %}
+<p class="etiqueta">Bruto FC · Temporada</p>
+<h1>Estadísticas<span>.</span></h1>
+<div class="numeros">
+  <div><strong>{{ total }}</strong>Partidos oficiales</div>
+  <div><strong>{{ ganados }}</strong>Victorias</div>
+  <div><strong>{{ empatados }}</strong>Empates</div>
+  <div><strong>{{ perdidos }}</strong>Derrotas</div>
+  <div><strong>{{ promedio|floatformat:2|default:"—" }}</strong>Goles a favor por partido en cancha</div>
+  <div><strong>{{ en_contra|floatformat:2|default:"—" }}</strong>Goles recibidos por partido en cancha</div>
+</div>
+<section class="bloque">
+  <h2>Últimos cinco</h2>
+  {% for p in ultimos %}
+  <a class="fila" href="{% if user.is_staff %}{% url 'acta' p.pk %}{% else %}{% url 'jornada' p.pk %}{% endif %}">
+    <div><span class="signo signo-{{ p.signo }}">{{ p.signo }}</span> <b>{{ p.rival }}</b> · {{ p.inicio|date:"d M" }}{% if p.wo %} · Walkover{% endif %}</div>
+    <b>{{ p.goles }}–{{ p.recibidos }}</b>
+  </a>
+  {% empty %}<p>Aún no hay resultados publicados.</p>{% endfor %}
+  <p>Los walkovers cuentan para el balance y el historial por rival. Las estadísticas de cancha se basan en {{ en_cancha }} partido{{ en_cancha|pluralize:"s" }}.</p>
+</section>
+<div class="dupla">
+  <section class="bloque">
+    <h2>Mejor dupla</h2>
+    {% for a,b,d in parejas %}
+      {% if forloop.first %}<p class="etiqueta">{{ d.victorias }} victorias · {{ d.aportes }} goles y asistencias · {{ d.juegos }} partidos juntos</p>{% endif %}
+      {% if forloop.counter == 3 %}<details><summary>Más empates en el primer lugar</summary>{% endif %}
+      <div class="fila"><b>{{ a.nombre }} + {{ b.nombre }}</b></div>
+      {% if forloop.last and forloop.counter >= 3 %}</details>{% endif %}
+    {% empty %}<p>Aún no hay dos jugadores con ficha que hayan compartido al menos dos partidos.</p>{% endfor %}
+    <small>Desde dos partidos juntos, se comparan victorias, luego goles y asistencias sumados y por último partidos compartidos.</small>
+  </section>
+  <section class="bloque">
+    <h2>Formaciones por victorias</h2>
+    {% for nombre,d in esquemas %}
+    <div class="fila"><b>{{ nombre }}</b><span>{{ d.G }} G · {{ d.E }} E · {{ d.P }} P</span></div>
+    {% empty %}<p>Aquí aparecerán las formaciones que se usaron en cancha.</p>{% endfor %}
+    <small>Cada formación recibe el resultado del partido una sola vez, aunque se use en varios tramos.</small>
+  </section>
+</div>
+<section class="bloque">
+  <h2>Siete ideal</h2>
+  <p>Por puntos de la temporada en cancha, entre jugadores con ficha y sin restricciones de posición. Los empates se ordenan por nombre.</p>
+  {% for j,pts in ideales %}
+    {% if forloop.counter == 8 %}<details><summary>Completar el once ideal</summary>{% endif %}
+    <div class="fila"><b>{{ forloop.counter }} · {% if user.is_staff %}{{ j.nombre }}{% else %}<a href="{% url 'ficha' j.pk %}">{{ j.nombre }} ↗</a>{% endif %}</b><span>{{ pts }} pts</span></div>
+    {% if forloop.last and forloop.counter >= 8 %}</details>{% endif %}
+  {% empty %}<p>Se arma con la primera acta publicada de un partido jugado.</p>{% endfor %}
+</section>
+<section class="bloque">
+  <h2>Historial por rival</h2>
+  {% for r in rivales %}
+    <details><summary>{{ r.nombre }} · {{ r.G }} G · {{ r.E }} E · {{ r.P }} P</summary>
+      {% for p in r.partidos %}<div class="fila">{{ p.inicio|date:"d M Y" }}{% if p.wo %} · Walkover{% endif %}<b>Bruto FC {{ p.goles }}–{{ p.recibidos }}</b></div>{% endfor %}
+    </details>
+  {% empty %}<p>Aún no hay rivales con resultados publicados.</p>{% endfor %}
+</section>
+{% endblock %}

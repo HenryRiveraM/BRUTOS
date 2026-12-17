@@ -30,9 +30,21 @@ def foto_debut(jugador):
     return FOTOS_DEBUT.get(dorsal_plantel(jugador))
 
 
+def es_debut(p):
+    return p.rival.strip().casefold() == "alfa urban" and timezone.localdate(p.inicio) == date(2026, 12, 13)
+
+
+def datos_jornada(p):
+    registro = getattr(p, "registro", None)
+    if registro:
+        return registro.walkover, {int(d): n for d, n in registro.chelas.items()}
+    return (True, CHELAS_POR_DORSAL) if es_debut(p) else (False, {})
+
+
 def resumen_plantel():
     fichas, _ = temporada()
-    partidos = list(Partido.objects.filter(publicado=True))
+    partidos = list(Partido.objects.filter(publicado=True).select_related("registro"))
+    consumos = [datos_jornada(p)[1] for p in partidos]
     total = len(partidos)
     tarjetas = []
     for indice, (dorsal, nombre, alias) in enumerate(POLERAS):
@@ -47,7 +59,7 @@ def resumen_plantel():
             presentes.update(p.pk for p in partidos if p.rival.casefold() == "alfa urban"
                              and timezone.localdate(p.inicio) == date(2026, 12, 13))
         tarjetas.append({
-            "chelas": CHELAS_POR_DORSAL.get(dorsal, 0),
+            "chelas": sum(c.get(dorsal, 0) for c in consumos),
             "nombre": "Sergi (Checho)" if dorsal == 2 else nombre,
             "dorsal": dorsal, "ficha": ficha, "presentes": len(presentes),
             "porcentaje": round(100 * len(presentes) / total) if total else None,

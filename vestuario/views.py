@@ -20,13 +20,14 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
+from .avanzadas import individual, jornadas as jornadas_publicadas
 from .estadisticas import temporada
 from .fantasy import DEBUT, filas_acta, guardar_incidencias
-from .plantel import FORMACIONES, POLERAS, dorsal_plantel, foto_debut, resumen_plantel
+from .plantel import FORMACIONES, POLERAS, datos_jornada, es_debut, dorsal_plantel, foto_debut, resumen_plantel
 from .forms import RIVALES_FUTGOL
 from .forms import Alta, FechaJornada, Horario, NuevaJornada, Perfil, imagen_web
 from .models import (Alineacion, AlineacionReal, Comentario, Foto, Invitacion, Jugador, Nota, Participacion,
-                     Partido, Reaccion, Ventana, Voto)
+                     Partido, Reaccion, RegistroJornada, Ventana, Voto)
 
 
 
@@ -166,7 +167,9 @@ def ficha(request, pk):
     fichas, _ = temporada()
     if pk not in fichas:
         raise Http404
-    return render(request, "ficha.html", {"ficha": fichas[pk], "foto": foto_debut(fichas[pk].jugador)})
+    datos = individual(fichas[pk], fichas, jornadas_publicadas())
+    datos.update(ficha=fichas[pk], foto=foto_debut(fichas[pk].jugador))
+    return render(request, "ficha.html", datos)
 
 
 @solo_jugador
@@ -225,8 +228,8 @@ def jornada(request, pk):
                 titulares = [(fichas[j].jugador, j == propuesta.capitan_id)
                              for j in propuesta.puestos if j in fichas]
                 plantillas.append((fichas[propuesta.autor_id].jugador, titulares))
-        datos["debut"] = (p.rival.strip().casefold() == "alfa urban"
-                          and timezone.localdate(p.inicio).isoformat() == "2026-12-13")
+        datos["debut"] = es_debut(p)
+        datos["walkover"] = datos_jornada(p)[0]
         datos.update(ganadores=premios[pk], plantillas=plantillas,
                      resultados=[(f.jugador, fila) for f in fichas.values() for fila in f.historial if fila["partido"].pk == pk])
     return render(request, "jornada.html", datos)
@@ -371,6 +374,10 @@ def guardar_acta(p, data, jugadores):
         raise ValidationError("Revisa el marcador y los goles o asistencias asignados.")
     for jugador, jugo, g, a in filas:
         Participacion.objects.update_or_create(partido=p, jugador=jugador, defaults=dict(jugo=jugo, goles=g, asistencias=a))
+    if "registro_jornada" in data:
+        chelas = {str(d): entero(data.get(f"chelas_{d}") or 0) for d, _, _ in POLERAS}
+        RegistroJornada.objects.update_or_create(partido=p, defaults={
+            "walkover": bool(data.get("walkover")), "chelas": chelas})
     p.goles, p.recibidos = goles, recibidos
     p.save(update_fields=["goles", "recibidos"])
 
@@ -465,7 +472,9 @@ def acta(request, pk):
         programada = bool(ventana and ahora < ventana.abre and (ventana.cierra is None or ventana.abre < ventana.cierra))
         formularios.append({"tipo": tipo, "nombre": nombre, "abierta": abierta, "programada": programada,
                             "ventana": ventana, "motivo": requisito_inicio(p, tipo, ahora, participantes)})
-    return render(request, "acta.html", {"p": p, "extras": filas_acta(p, jugadores) if timezone.localdate(p.inicio) > DEBUT else [], "fecha": FechaJornada(instance=p), "formularios": formularios, "filas": [(j, participacion.get(j.pk)) for j in jugadores],
+    walkover, chelas = datos_jornada(p)
+    return render(request, "acta.html", {"p": p, "walkover": walkover,
+                  "chelas": [(d, n, chelas.get(d, 0)) for d, n, _ in POLERAS], "extras": filas_acta(p, jugadores) if timezone.localdate(p.inicio) > DEBUT else [], "fecha": FechaJornada(instance=p), "formularios": formularios, "filas": [(j, participacion.get(j.pk)) for j in jugadores],
                   "fotos": p.fotos.only("id").order_by("id")})
 
 

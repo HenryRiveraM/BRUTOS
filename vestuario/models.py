@@ -155,3 +155,9 @@ class EquipoFantasy(models.Model):
 
     class Meta:
         unique_together = ("partido", "entrenador")
+
+
+class RegistroJornada(models.Model):
+    partido = models.OneToOneField(Partido, on_delete=models.CASCADE, related_name="registro")
+    walkover = models.BooleanField(default=False)
+    chelas = models.JSONField(default=dict)
