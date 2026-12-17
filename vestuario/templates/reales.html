@@ -6,7 +6,7 @@
     <a class="fila" href="{% url 'real' p.pk a.pk %}"><b>{{ a.nombre }}</b><span>{{ a.formacion }} ↗</span></a>
   {% endfor %}
   {% if user.is_staff %}
-    <p>Registra cómo jugó Bruto FC en cada momento del partido. No modifica el acta ni los puntos del fantasy.</p>
+    <p>Registra cómo jugó Bruto FC en cada momento del partido. No modifica el acta ni los puntos individuales.</p>
     <a class="bot" href="{% url 'nueva_real' p.pk %}">+ Añadir alineación</a>
   {% endif %}
 </section>

@@ -30,7 +30,7 @@ Abre [la portada local](http://127.0.0.1:8000). El comando de invitación entreg
 
 El Bruto del Día se decide por nominaciones. En empate gana la mejor media publicada, y si sigue el empate se comparte el premio. Una media requiere tres notas de compañeros distintos. Sin nominaciones el premio queda vacante.
 
-Los puntos en cancha son 1 por participar, 3 por gol, 2 por asistencia y 3 por el premio, más la media publicada redondeada al entero más cercano. La alineación suma los puntos de sus titulares y cuenta dos veces los de su capitán. La web calcula fichas y rankings desde las jornadas publicadas.
+Los puntos en cancha son 1 por participar, 3 por gol, 2 por asistencia y 3 por el premio, más la media publicada redondeada al entero más cercano. Las alineaciones y la capitanía no otorgan puntos. La web calcula las fichas y el ranking desde las jornadas publicadas.
 
 ## Publicar sin contratar un plan
 

@@ -110,7 +110,7 @@ def alta(request, codigo):
 def inicio(request):
     if request.user.is_staff:
         return redirect("gestion")
-    fichas, premios, _ = temporada()
+    fichas, premios = temporada()
     pendientes = Partido.objects.filter(publicado=False).order_by("inicio")
     siguiente = pendientes.filter(inicio__gte=timezone.now()).first() or pendientes.last()
     ultima = Partido.objects.filter(publicado=True).first()
@@ -157,14 +157,13 @@ def pizarra(request):
 
 @solo_jugador
 def ranking(request):
-    fichas, _, _ = temporada()
-    return render(request, "ranking.html", {"cancha": sorted(fichas.values(), key=lambda f: -f.puntos),
-                                          "fantasy": sorted(fichas.values(), key=lambda f: -f.fantasy)})
+    fichas, _ = temporada()
+    return render(request, "ranking.html", {"cancha": sorted(fichas.values(), key=lambda f: -f.puntos)})
 
 
 @solo_jugador
 def ficha(request, pk):
-    fichas, _, _ = temporada()
+    fichas, _ = temporada()
     if pk not in fichas:
         raise Http404
     return render(request, "ficha.html", {"ficha": fichas[pk], "foto": foto_debut(fichas[pk].jugador)})
@@ -219,10 +218,16 @@ def jornada(request, pk):
         for jugador in jugadores:
             jugador.polera = por_nombre.get(jugador.nombre.strip().casefold(), por_dorsal.get(jugador.dorsal, -1))
     if p.publicado:
-        fichas, premios, plantillas = temporada()
+        fichas, premios = temporada()
+        plantillas = []
+        for propuesta in p.alineaciones.order_by("autor__first_name", "pk"):
+            if propuesta.autor_id in fichas:
+                titulares = [(fichas[j].jugador, j == propuesta.capitan_id)
+                             for j in propuesta.puestos if j in fichas]
+                plantillas.append((fichas[propuesta.autor_id].jugador, titulares))
         datos["debut"] = (p.rival.strip().casefold() == "alfa urban"
                           and timezone.localdate(p.inicio).isoformat() == "2026-12-13")
-        datos.update(ganadores=premios[pk], plantillas=plantillas[pk],
+        datos.update(ganadores=premios[pk], plantillas=plantillas,
                      resultados=[(f.jugador, fila) for f in fichas.values() for fila in f.historial if fila["partido"].pk == pk])
     return render(request, "jornada.html", datos)
 

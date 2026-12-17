@@ -126,7 +126,7 @@ if (tablero) {
     const estado = form.querySelector('[role="status"]');
     try {
       localStorage.setItem(clave(), JSON.stringify({puestos: anteriores, esquema: esquema.value, capitan: capitan.value}));
-      estado.textContent = 'Guardado en este navegador. Para puntuar, envía tu alineación en Jornadas.';
+      estado.textContent = 'Guardado en este navegador.';
     } catch {
       estado.textContent = 'El navegador bloqueó el guardado local.';
     }

@@ -29,7 +29,7 @@ def foto_debut(jugador):
 
 
 def resumen_plantel():
-    fichas, _, _ = temporada()
+    fichas, _ = temporada()
     partidos = list(Partido.objects.filter(publicado=True))
     total = len(partidos)
     tarjetas = []

@@ -6,14 +6,14 @@
 {% include "reales.html" %}
 <div class="dupla"><section class="bloque premio"><p class="etiqueta"><i class="rayas"></i>Elegido por el vestuario</p><h2>Bruto del Día</h2>{% if debut %}<a href="/assets/debut/mvp.webp"><img class="arte-mvp" src="/assets/debut/mvp.webp" alt="Chichero · Nº 9"></a>{% for j,f in resultados %}{% if f.premio %}<p>Nota {{ f.nota|floatformat:1 }} · {{ f.puntos }} pts</p>{% endif %}{% endfor %}{% endif %}{% for j in ganadores %}<a class="ganador ganador-retrato" href="{% url 'ficha' j.pk %}"><img src="{% url 'retrato' j.pk %}" width="56" height="56" alt="">{{ j.nombre }} ↗</a>{% empty %}<p>Esta jornada terminó sin nominaciones.</p>{% endfor %}</section>
 <section class="bloque"><h2>Puntos del partido</h2>{% for j,f in resultados %}<a class="fila" href="{% url 'ficha' j.pk %}"><span><b>{{ j.nombre }}</b><small>{{ f.goles }} goles · {{ f.asistencias }} asist. · Nota {{ f.nota|floatformat:1|default:"—" }}</small></span><b>{{ f.puntos }} pts</b></a>{% endfor %}</section></div>
-{% if plantillas %}<details><summary>Alineaciones del equipo</summary>{% for entrenador,total,titulares in plantillas %}<div class="elemento"><b>{{ entrenador.nombre }} · {{ total }} pts</b><p>{% for jugador,capitan in titulares %}{{ jugador.nombre }}{% if capitan %} (C){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</p></div>{% endfor %}</details>{% endif %}
+{% if plantillas %}<details><summary>Alineaciones del equipo</summary>{% for entrenador,titulares in plantillas %}<div class="elemento"><b>{{ entrenador.nombre }}</b><p>{% for jugador,capitan in titulares %}{{ jugador.nombre }}{% if capitan %} (C){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</p></div>{% endfor %}</details>{% endif %}
 {% else %}
 <div><section class="bloque" id="lista"><h2>Convocatoria</h2>{% if asistencia.asiste == True %}<p>Confirmaste que vas.</p>{% elif asistencia.asiste == False %}<p>Avisaste que faltas.</p>{% endif %}
 {% if ventanas.lista.abierta %}<p>Confirma hasta {{ ventanas.lista.cierra|date:"d M · H:i" }}.</p><form class="acciones" method="post" action="{% url 'accion' p.pk 'lista' %}">{% csrf_token %}<button name="asiste" value="si">Voy al partido</button><button class="secundario" name="asiste" value="no">Falto</button></form>{% else %}<p>Formulario cerrado.{% if ventanas.lista %} Horario: {{ ventanas.lista.abre|date:"d M H:i" }} a {{ ventanas.lista.cierra|date:"d M H:i" }}.{% endif %}</p>{% endif %}</section>
 </div>
 {% include "votacion.html" %}
 {% endif %}
-{% if ventanas.once.abierta or equipo %}<section class="bloque" id="once"><h2>Mi alineación</h2><p>El capitán duplica sus puntos. El primer puesto es el arquero.</p>
+{% if ventanas.once.abierta or equipo %}<section class="bloque" id="once"><h2>Mi alineación</h2><p>El primer puesto es el arquero.</p>
 <form class="formulario tactica" method="post" action="{% url 'accion' p.pk 'once' %}">{% csrf_token %}<fieldset {% if not ventanas.once.abierta %}disabled{% endif %}>
 {% include "campo.html" %}</fieldset>
 {% if ventanas.once.abierta %}<button>{% if equipo %}Actualizar{% else %}Guardar{% endif %} alineación</button>{% else %}<p>Alineación cerrada.</p>{% endif %}</form></section>
