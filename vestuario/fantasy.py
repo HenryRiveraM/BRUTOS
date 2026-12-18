@@ -118,7 +118,8 @@ def resumen(partidos, fichas):
     for p in partidos:
         mercado = getattr(p, "mercado", None)
         extras = mercado.incidencias if mercado else {}
-        p.precios = (mercado and mercado.precios) or precios.copy()
+        # Completar altas posteriores sin cambiar los precios ya congelados.
+        p.precios = {**precios, **(mercado.precios if mercado else {})}
         p.puntos = {}
         p.resultados = []
         if not p.publicado:
@@ -195,8 +196,8 @@ def fantasy(request):
                 if p.publicado or p.inicio <= timezone.now() or p.inicio != proxima.inicio:
                     raise ValidationError("Cambió el horario o cerró el mercado.")
                 mercado, _ = MercadoFantasy.objects.get_or_create(partido=p)
-                if not mercado.precios:
-                    mercado.precios = precios
+                if precios.keys() - mercado.precios.keys():
+                    mercado.precios = {**precios, **mercado.precios}
                     mercado.save(update_fields=["precios"])
                 dorsales, gasto = validar(request.POST, {**mercado.precios, **(anterior.costes if anterior else {})}, anterior)
                 EquipoFantasy.objects.update_or_create(partido=p, entrenador=request.user, defaults={

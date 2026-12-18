@@ -299,3 +299,7 @@ details p { margin: 10px 0; }
 .libre .puesto:focus-within { z-index:1; }
 .libre .puesto.moviendo { z-index:2; filter:drop-shadow(0 4px 6px #082b23); }
 .vest .mover[hidden], .vest #modo-libre[hidden] { display:none; }
+.espalda[data-polera="13"] {
+  background: url('/assets/junior-5.jpg') center / 100% 100% no-repeat;
+  clip-path: polygon(39% 4%,61% 4%,63% 6.8%,78% 12%,85% 16%,88% 20%,98% 42%,81.5% 47%,79% 33%,79% 94%,77% 95.5%,23% 95.5%,21% 94%,21% 33%,18.5% 47%,2% 42%,12% 20%,15% 16%,22% 12%,37% 6.8%);
+}

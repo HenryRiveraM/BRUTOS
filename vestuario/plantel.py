@@ -31,7 +31,7 @@ POLERAS = [
     (2, "Sergi", "Checho"), (4, "Nacho", ""), (6, "Seto", ""), (7, "Sebas", "Sebas7"),
     (8, "Toño", ""), (9, "Chichero", ""), (11, "Lucas", ""), (16, "Rivera", ""),
     (17, "Pofy", ""), (23, "Santi", ""), (34, "Xavi", ""), (77, "Brugui", ""),
-    (21, "Maceda", ""),
+    (21, "Maceda", ""), (5, "Junior", "Júnior"),
 ]
 
 
@@ -77,11 +77,15 @@ def resumen_plantel():
         if dorsal == 23:
             presentes.update(p.pk for p in partidos if p.rival.casefold() == "alfa urban"
                              and timezone.localdate(p.inicio) == date(2026, 12, 13))
+        # Junior se incorporó después del debut.
+        fechas = [p for p in partidos if dorsal != 5 or not es_debut(p)]
+        presentes.intersection_update(p.pk for p in fechas)
         tarjetas.append({
+            "fechas": len(fechas),
             "chelas": sum(c.get(dorsal, 0) for c in consumos),
             "nombre": "Sergi (Checho)" if dorsal == 2 else nombre,
             "dorsal": dorsal, "ficha": ficha, "presentes": len(presentes),
-            "porcentaje": round(100 * len(presentes) / total) if total else None,
+            "porcentaje": round(100 * len(presentes) / len(fechas)) if fechas else None,
             "polera": indice, "foto": FOTOS_DEBUT.get(dorsal),
         })
     return sorted(tarjetas, key=lambda t: t["dorsal"]), total

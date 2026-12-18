@@ -46,6 +46,17 @@ class FantasyTests(TestCase):
         self.client.post(self.url, dict(self.data, formacion="4-2-1"))
         self.assertEqual(EquipoFantasy.objects.get().formacion, "1-1-2-1-1")
 
+    def test_alta_en_mercado_abierto(self):
+        mercado = MercadoFantasy.objects.create(partido=self.p, precios={"16": 11})
+        self.assertContains(self.client.get(self.url), "Junior")
+        self.client.post(self.url, dict(self.data, reservas=[5, 34]))
+        mercado.refresh_from_db()
+        self.assertEqual(mercado.precios["16"], 11)
+        self.assertEqual(EquipoFantasy.objects.get().costes["5"], mercado.precios["5"])
+        junior = Jugador.objects.create(username="junior5", dorsal=5)
+        tarjetas = self.client.get(reverse("plantel")).context["tarjetas"]
+        self.assertEqual([t["ficha"].jugador for t in tarjetas if t["dorsal"] == 5], [junior])
+
     def test_compartido_y_cierre(self):
         self.assertFalse(self.client.get(self.url).context["tabla"])
         for user in (self.a, self.b):

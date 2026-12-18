@@ -14,7 +14,7 @@
         {% if t.ficha and not user.is_staff %}<a href="{% url 'ficha' t.ficha.jugador.pk %}">{{ t.nombre }}&nbsp;↗</a>{% else %}{{ t.nombre }}{% endif %}
       </h2>
       <p><span>🍺 Chelas</span><b>{{ t.chelas }}</b></p>
-      <p>Asistencia <b>{% if total %}{{ t.porcentaje }}% · {{ t.presentes }}/{{ total }}{% else %}—{% endif %}</b></p>
+      <p>Asistencia <b>{% if t.fechas %}{{ t.porcentaje }}% · {{ t.presentes }}/{{ t.fechas }}{% else %}—{% endif %}</b></p>
       {% if t.ficha.historial %}
         <p>Nota media <b>{{ t.ficha.media|floatformat:1|default:"—" }}</b></p>
         <p>Puntos <b>{{ t.ficha.puntos }}</b></p>

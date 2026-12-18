@@ -273,9 +273,13 @@ class VestuarioTest(TestCase):
         respuesta = self.client.get(url)
         self.assertContains(respuesta, "Sergi (Checho)")
         tarjetas = {t["dorsal"]: t for t in respuesta.context["tarjetas"]}
-        self.assertEqual(len(tarjetas), 13)
+        self.assertEqual(len(tarjetas), 14)
         self.assertContains(respuesta, "12 chelas")
-        self.assertContains(respuesta, "🍺 Chelas", count=13)
+        self.assertContains(respuesta, "🍺 Chelas", count=14)
+        self.assertEqual(tarjetas[5]["nombre"], "Junior")
+        self.assertIsNone(tarjetas[5]["ficha"])
+        self.assertIsNone(tarjetas[5]["porcentaje"])
+        self.assertContains(self.client.get(reverse("pizarra")), "Junior")
         conteo = {2: 2, 7: 1, 9: 4, 11: 1, 16: 2, 34: 2}
         for dorsal, tarjeta in tarjetas.items():
             self.assertEqual(tarjeta["chelas"], conteo.get(dorsal, 0))
