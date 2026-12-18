@@ -37,6 +37,8 @@ class FantasyTests(TestCase):
                 self.assertLessEqual(len(esquema), 12)
         pizarra = self.client.get(reverse("pizarra"))
         self.assertContains(pizarra, "Crear formación")
+        self.assertContains(pizarra, "Crear la mía")
+        self.assertNotContains(self.client.get(self.url), "Crear la mía")
         self.assertContains(pizarra, "4-1-1")
         for esquema in ("4-1-1", "1-1-2-1-1"):
             self.client.post(self.url, dict(self.data, formacion=esquema))

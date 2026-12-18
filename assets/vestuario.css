@@ -286,3 +286,16 @@ details p { margin: 10px 0; }
 @media(max-width:480px) {
   .siete .leyenda-puesto { padding-inline:3px; font-size:.7rem; }
 }
+
+#modo-libre { margin:14px 0; width:100%; }
+#ayuda-libre p { margin-bottom:10px; }
+.vest .siete .cancha.libre { display:block; height:max(var(--alto-libre),clamp(480px,74svh,760px)); }
+.siete .libre .puesto { position:absolute; width:min(24%,98px); user-select:none; -webkit-user-select:none; }
+.siete .libre .camiseta { width:min(78%,70px); }
+.vest .libre .puesto select { top:auto; bottom:0; height:24px; min-height:24px; }
+.libre .leyenda-puesto { line-height:18px; }
+.vest .libre button.mover { position:absolute; inset:0 0 24px; padding:0; background:transparent; border:0; touch-action:none; cursor:grab; -webkit-touch-callout:none; }
+.vest .libre .moviendo button.mover { cursor:grabbing; }
+.libre .puesto:focus-within { z-index:1; }
+.libre .puesto.moviendo { z-index:2; filter:drop-shadow(0 4px 6px #082b23); }
+.vest .mover[hidden], .vest #modo-libre[hidden] { display:none; }

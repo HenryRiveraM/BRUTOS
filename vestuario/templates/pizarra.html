@@ -4,7 +4,7 @@
 <section class="pizarra">
   <a class="enlace" href="{% url 'plantel' %}">← Plantel</a>
   <h1>Mi siete<span>.</span></h1>
-  <p>Toca una polera para cambiar al jugador. Si ya está en cancha, intercambian puestos.</p>
+  <p>Elige una formación o pulsa «Crear la mía» para mover las poleras libremente.</p>
   <form class="tactica" data-planes="{{ user.pk }}">
     <label>Mis alineaciones
       <select id="planes"><option>Plan A</option><option>Plan B</option><option>Plan C</option></select>
@@ -13,5 +13,5 @@
     <p role="status" class="muted"></p>
   </form>
 </section>
-<script defer src="/assets/tactica.js?v=filas1"></script>
+<script defer src="/assets/tactica.js?v=libre1"></script>
 {% endblock %}
