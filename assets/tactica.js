@@ -12,10 +12,10 @@ if (tablero) {
 
   if (siete) {
     form.classList.add('siete');
-    esquema.parentElement.hidden = true;
+
     botones.className = 'esquemas';
     esquema.parentElement.after(botones);
-    for (const opcion of esquema.options) {
+    for (const opcion of [...esquema.options].slice(0, 6)) {
       const boton = document.createElement('button');
       boton.type = 'button';
       boton.textContent = opcion.value;
@@ -32,6 +32,40 @@ if (tablero) {
       puesto.prepend(camiseta);
     });
   }
+
+  const creador = form.querySelector('.crear-esquema');
+  const lineas = [...creador.querySelectorAll('[data-linea]')];
+  const deshacer = creador.querySelector('.deshacer');
+  const aplicar = creador.querySelector('.aplicar');
+  const opciones = [...esquema.options].map(o => o.value);
+  const borrador = [];
+  creador.hidden = esquema.matches(':disabled');
+
+  function mostrarBorrador() {
+    const dibujo = borrador.join('-');
+    const faltan = puestos.length - 1 - borrador.reduce((suma, n) => suma + n, 0);
+    creador.querySelector('.borrador').textContent =
+      (dibujo || 'Primera línea') + ' · ' + (faltan ? 'Por colocar: ' + faltan : 'Lista para aplicar');
+    deshacer.disabled = !borrador.length;
+    aplicar.disabled = !opciones.includes(dibujo);
+    for (const boton of lineas) {
+      const prefijo = [...borrador, boton.dataset.linea].join('-');
+      boton.disabled = !opciones.some(o => o === prefijo || o.startsWith(prefijo + '-'));
+    }
+  }
+  for (const boton of lineas) {
+    boton.onclick = () => {
+      borrador.push(Number(boton.dataset.linea));
+      mostrarBorrador();
+      if (!aplicar.disabled) aplicar.focus({preventScroll: true});
+    };
+  }
+  deshacer.onclick = () => { borrador.pop(); mostrarBorrador(); };
+  aplicar.onclick = () => {
+    esquema.value = borrador.join('-');
+    actualizar();
+    esquema.focus({preventScroll: true});
+  };
 
   const banca = form.querySelector('.banca');
 
@@ -93,6 +127,9 @@ if (tablero) {
   }
 
   function dibujar() {
+    borrador.length = 0;
+    mostrarBorrador();
+    creador.open = false;
     const filas = [1, ...esquema.value.split('-').map(Number)];
     let indice = 0;
     filas.forEach((cantidad, fila) => {

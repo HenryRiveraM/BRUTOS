@@ -26,6 +26,24 @@ class FantasyTests(TestCase):
         self.data = dict(partido=2, formacion="2-3-1", puestos=[6, 16, 2, 7, 11, 9, 23], reservas=[17, 34])
         self.client.force_login(self.a)
 
+    def test_formaciones_por_lineas(self):
+        from .plantel import FORMACIONES
+        for formato, esquemas in FORMACIONES.items():
+            self.assertEqual(len(esquemas), len(set(esquemas)))
+            for esquema in esquemas:
+                filas = list(map(int, esquema.split("-")))
+                self.assertEqual(sum(filas), formato - 1)
+                self.assertTrue(all(1 <= n <= 4 for n in filas))
+                self.assertLessEqual(len(esquema), 12)
+        pizarra = self.client.get(reverse("pizarra"))
+        self.assertContains(pizarra, "Crear formación")
+        self.assertContains(pizarra, "4-1-1")
+        for esquema in ("4-1-1", "1-1-2-1-1"):
+            self.client.post(self.url, dict(self.data, formacion=esquema))
+            self.assertEqual(EquipoFantasy.objects.get().formacion, esquema)
+        self.client.post(self.url, dict(self.data, formacion="4-2-1"))
+        self.assertEqual(EquipoFantasy.objects.get().formacion, "1-1-2-1-1")
+
     def test_compartido_y_cierre(self):
         self.assertFalse(self.client.get(self.url).context["tabla"])
         for user in (self.a, self.b):

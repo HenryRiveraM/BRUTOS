@@ -1,4 +1,15 @@
-<label>Formación<select name="formacion">{% for f in formaciones %}<option {% if equipo.formacion == f %}selected{% endif %}>{{ f }}</option>{% endfor %}</select></label>
+<label>Formación · {{ formaciones|length }} opciones<select name="formacion">{% for f in formaciones %}<option {% if equipo.formacion == f %}selected{% endif %}>{{ f }}</option>{% endfor %}</select></label>
+<details class="crear-esquema" hidden>
+  <summary>Crear formación</summary>
+  <p>El arquero ya está incluido. Toca cuántos jugadores quieres en cada línea, de defensa a ataque. Reparte los {{ puestos|length|add:"-1" }} de campo.{% if puestos|length == 7 %} Para la 4-1-1, toca 4, luego 1 y otra vez 1.{% endif %}</p>
+  <div class="lineas" aria-label="Jugadores por línea">
+    {% for n in "1234" %}<button type="button" data-linea="{{ n }}">{{ n }}</button>{% endfor %}
+  </div>
+  <p aria-live="polite" class="borrador"></p>
+  <button type="button" class="secundario deshacer">Deshacer</button>
+  <button type="button" class="aplicar">Aplicar formación</button>
+  <p>Al aplicar se mantienen los jugadores. {% if practica %}El plan se guarda en este navegador. Cambia de plan para probar otra variante.{% elif fantasy %}Confirma tu equipo al final del formulario.{% else %}Guarda la alineación al final del formulario.{% endif %}</p>
+</details>
 <div class="cancha"><i class="area norte"></i><i class="area sur"></i>{% for titular in puestos %}<div class="puesto"><span class="leyenda-puesto">Puesto {{ forloop.counter }}</span><select aria-label="Puesto {{ forloop.counter }}" name="puestos" required><option value="">Elegir</option>{% for j in jugadores %}<option data-polera="{{ j.polera }}" value="{{ j.pk }}" {% if j.pk == titular %}selected{% endif %}>{{ j.nombre }}{% if fantasy %} · {{ j.coste }} M{% endif %}</option>{% endfor %}</select></div>{% endfor %}</div>
 {% if puestos|length == 7 %}
 <section class="banca" hidden>

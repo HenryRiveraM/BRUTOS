@@ -23,4 +23,4 @@
 <section class="bloque"><h2>Tablón</h2><form method="post" action="{% url 'accion' p.pk 'reaccion' %}">{% csrf_token %}<button class="secundario" aria-pressed="{{ reaccion|yesno:'true,false' }}">♥ {{ reacciones }} · {% if reaccion %}Quitar reacción{% else %}Me gusta{% endif %}</button></form>
 {% for c in comentarios %}<div class="elemento"><b>{{ c.autor.nombre }}</b><small>{{ c.fecha|date:"d M · H:i" }}</small><p>{{ c.texto }}</p></div>{% endfor %}
 <form class="formulario" method="post" action="{% url 'accion' p.pk 'comentar' %}">{% csrf_token %}<label>Comentario<textarea name="texto" rows="2" maxlength="500" required></textarea></label><button>Comentar</button></form></section></div>
-<script defer src="/assets/album.js"></script><script defer src="/assets/tactica.js"></script>{% endblock %}
+<script defer src="/assets/album.js"></script><script defer src="/assets/tactica.js?v=filas1"></script>{% endblock %}

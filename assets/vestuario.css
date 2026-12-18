@@ -274,3 +274,15 @@ details p { margin: 10px 0; }
   .insignia { padding:10px; overflow-wrap:anywhere; }
 }
 .vest .insignia.ganada small { color:#fffaf2; }
+
+.vest details.crear-esquema { margin:12px 0; padding:14px; }
+.crear-esquema p { margin:10px 0; font-size:.92rem; }
+.lineas { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+.crear-esquema .borrador { font-weight:700; color:var(--granate); }
+.crear-esquema button:disabled { opacity:.38; cursor:default; }
+.crear-esquema .aplicar, .crear-esquema .deshacer { margin:3px 0; padding-inline:10px; }
+.siete .puesto .camiseta { max-width:95%; }
+.siete .puesto { grid-template-columns:minmax(0,1fr); }
+@media(max-width:480px) {
+  .siete .leyenda-puesto { padding-inline:3px; font-size:.7rem; }
+}

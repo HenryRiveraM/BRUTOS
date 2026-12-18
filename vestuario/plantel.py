@@ -1,11 +1,30 @@
 from datetime import date
+from itertools import product
 
 from django.utils import timezone
 
 from .estadisticas import temporada
 from .models import Partido
 
-FORMACIONES = {5: ["1-2-1", "2-2"], 7: ["2-3-1", "3-2-1", "2-2-2", "3-1-2", "1-3-2", "2-1-2-1"], 8: ["3-3-1", "2-3-2"], 11: ["4-3-3", "4-4-2"]}
+
+def formaciones(formato, favoritas):
+    # La cancha tiene doce columnas. Cada línea admite de uno a cuatro jugadores.
+    opciones = list(favoritas)
+    for cantidad in range(2, 7 if formato == 7 else 5):
+        for filas in product(range(1, 5), repeat=cantidad):
+            if sum(filas) == formato - 1:
+                esquema = "-".join(map(str, filas))
+                if esquema not in opciones:
+                    opciones.append(esquema)
+    return opciones
+
+
+FORMACIONES = {
+    5: formaciones(5, ["1-2-1", "2-2"]),
+    7: formaciones(7, ["2-3-1", "3-2-1", "4-1-1", "2-2-2", "3-1-2", "2-1-2-1", "1-3-2"]),
+    8: formaciones(8, ["3-3-1", "2-3-2"]),
+    11: formaciones(11, ["4-3-3", "4-4-2"]),
+}
 
 # Orden de las poleras en la lámina del club.
 POLERAS = [
