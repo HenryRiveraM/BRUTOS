@@ -161,3 +161,14 @@ class RegistroJornada(models.Model):
     partido = models.OneToOneField(Partido, on_delete=models.CASCADE, related_name="registro")
     walkover = models.BooleanField(default=False)
     chelas = models.JSONField(default=dict)
+
+
+class ClavePush(models.Model):
+    privada = models.TextField()
+
+
+class Dispositivo(models.Model):
+    jugador = models.ForeignKey(Jugador, on_delete=models.CASCADE)
+    endpoint = models.TextField(unique=True)
+    claves = models.JSONField()
+    enviados = models.JSONField(default=list)

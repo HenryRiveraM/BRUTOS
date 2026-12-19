@@ -1,0 +1,13 @@
+<details class="arte" data-nombre="{% if personal %}{{ ficha.jugador.nombre }}{% else %}{{ p.rival }}{% endif %}"
+{% if personal %}data-historia="1" data-imagen="{% if foto %}/assets/debut/{{ foto }}.webp{% elif user.retrato %}{% url 'retrato' user.pk %}{% else %}/assets/granate-detalle.webp{% endif %}"
+data-stats="{{ ficha.historial|length }}|{{ ficha.goles }}|{{ ficha.asistencias }}|{{ ficha.puntos }}"
+{% else %}data-fecha="{{ p.inicio|date:'d M Y · H:i' }}" data-cancha="{{ p.cancha }}"
+{% if p.publicado %}data-resultado="{{ p.goles }} – {{ p.recibidos }}" data-wo="{{ walkover|yesno:'1,0' }}"{% endif %}
+{% endif %}>
+<summary>{% if personal %}Compartir mi ficha en historias{% else %}Crear publicación para Instagram{% endif %}</summary>
+<p>{% if personal %}Historia · 1080 × 1920{% else %}Publicación · 1080 × 1350{% endif %} · Revisa la imagen antes de compartirla.</p>
+<p role="status">Preparando imagen…</p>
+<img hidden alt="Vista previa del diseño de Bruto FC">
+<div class="acciones"><a class="bot" hidden download="bruto-fc.png">Descargar PNG</a><button type="button" hidden>Compartir</button></div>
+</details>
+<script defer src="/assets/arte.js"></script>

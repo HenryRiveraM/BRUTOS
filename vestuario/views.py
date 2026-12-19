@@ -32,7 +32,8 @@ from .models import (Alineacion, AlineacionReal, Comentario, Foto, Invitacion, J
 
 
 def publico(request, archivo):
-    return FileResponse((settings.BASE_DIR / archivo).open("rb"))
+    tipos = {"manifest.webmanifest": "application/manifest+json", "sw.js": "text/javascript"}
+    return FileResponse((settings.BASE_DIR / archivo).open("rb"), content_type=tipos.get(archivo))
 
 
 class Ingreso(LoginView):
@@ -332,6 +333,7 @@ def gestion(request):
     if request.method == "POST" and form.is_valid():
         return redirect("acta", form.save().pk)
     return render(request, "gestion.html", {"form": form, "partidos": Partido.objects.all(),
+        "cuentas": Jugador.objects.filter(is_active=True, is_staff=False, is_superuser=False).defer("retrato"),
         "invitaciones": Invitacion.objects.filter(usada=False, administrador=False, vence__gt=timezone.now()).order_by("-pk")})
 
 

@@ -1,10 +1,19 @@
-from django.contrib.auth.views import LogoutView
+from django.contrib.auth.views import LogoutView, PasswordResetConfirmView
+from . import aplicacion as app
 from django.urls import path
 from . import views as v
 from .fantasy import fantasy
 from .avanzadas import estadisticas
 
 urlpatterns = [
+    path("manifest.webmanifest", v.publico, {"archivo": "manifest.webmanifest"}),
+    path("sw.js", v.publico, {"archivo": "sw.js"}),
+    path("vestuario/app/", app.app, name="app"),
+    path("vestuario/app/suscribir/", app.suscribir, name="suscribir"),
+    path("avisos/programados/", app.programados),
+    path("vestuario/gestion/recuperar/", app.recuperar, name="recuperar"),
+    path("entrar/recuperar/<uidb64>/<token>/", PasswordResetConfirmView.as_view(
+        template_name="restablecer.html", success_url="/entrar/?restablecida=1"), name="restablecer"),
     path("vestuario/estadisticas/", estadisticas, name="estadisticas"),
     path("vestuario/fantasy/", fantasy, name="fantasy"),
     path("", v.publico, {"archivo": "index.html"}, name="club"),

@@ -1,0 +1,9 @@
+{
+  "name":"Bruto FC · Vestuario", "short_name":"Bruto FC", "lang":"es",
+  "id":"/", "start_url":"/vestuario/", "scope":"/", "display":"standalone",
+  "background_color":"#191919", "theme_color":"#191919",
+  "icons":[
+    {"src":"/assets/icono-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"/assets/icono-512.png","type":"image/png","sizes":"512x512"}
+  ]
+}

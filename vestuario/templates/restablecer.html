@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block contenido %}
+<h1>Nueva contraseña</h1>
+{% if validlink %}<form class="bloque formulario" method="post">{% csrf_token %}{{ form.as_p }}<button>Guardar contraseña</button></form>
+{% else %}<p>El enlace venció o ya se usó. Pide uno nuevo al administrador.</p>{% endif %}
+<a class="enlace" href="{% url 'entrar' %}">Volver al ingreso</a>{% endblock %}

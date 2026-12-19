@@ -2,6 +2,7 @@
 <a class="enlace" href="{% url 'jornadas' %}">← Jornadas</a><section class="marcador"><p class="etiqueta"><i class="rayas"></i>{% if p.publicado %}Resultado final{% if walkover %} · Walkover{% endif %}{% else %}Jornada{% endif %} · Fútbol {{ p.formato }}</p><h1>Bruto FC <small>vs.</small> {{ p.rival }}<span>.</span></h1>
 {% if p.publicado %}<b class="resultado">{{ p.goles }} – {{ p.recibidos }}</b>{% endif %}<p>{{ p.inicio|date:"l d M · H:i" }} · {{ p.cancha }}</p>
 {% if user.is_staff %}<a href="{% url 'acta' p.pk %}">Administrar jornada ↗</a>{% endif %}</section>
+{% include "arte.html" %}
 {% if p.publicado %}
 {% include "reales.html" %}
 <div class="dupla"><section class="bloque premio"><p class="etiqueta"><i class="rayas"></i>Elegido por el vestuario</p><h2>Bruto del Día</h2>{% if debut %}<a href="/assets/debut/mvp.webp"><img class="arte-mvp" src="/assets/debut/mvp.webp" alt="Chichero · Nº 9"></a>{% for j,f in resultados %}{% if f.premio %}<p>Nota {{ f.nota|floatformat:1 }} · {{ f.puntos }} pts</p>{% endif %}{% endfor %}{% endif %}{% for j in ganadores %}<a class="ganador ganador-retrato" href="{% url 'ficha' j.pk %}"><img src="{% url 'retrato' j.pk %}" width="56" height="56" alt="">{{ j.nombre }} ↗</a>{% empty %}<p>Esta jornada terminó sin nominaciones.</p>{% endfor %}</section>
