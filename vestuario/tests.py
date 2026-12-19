@@ -16,7 +16,7 @@ class VestuarioTest(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.jugadores = [Jugador.objects.create_user(f"bfc{i}", password="test-pass", first_name=f"Jugador {i}", is_staff=False) for i in range(5)]
-        cls.admin = Jugador.objects.create_user("admin", is_staff=True)
+        cls.admin = Jugador.objects.create_user("admin", password="prueba-temporal-admin", is_staff=True)
         cls.p = Partido.objects.create(rival="Los del Sur", cancha="Cancha central", inicio=timezone.now() - timedelta(hours=2), formato=5)
 
     def test_dorsal_saludo(self):
@@ -221,7 +221,9 @@ class VestuarioTest(TestCase):
         self.assertContains(self.client.get(url), "Eliminar definitivamente")
         self.assertTrue(Partido.objects.filter(pk=self.p.pk).exists())
         self.assertEqual(temporada()[0][jugador.pk].goles, 1)
-        self.assertRedirects(self.client.post(url), reverse("gestion"))
+        self.assertRedirects(self.client.post(url), url)
+        self.assertTrue(Partido.objects.filter(pk=self.p.pk).exists())
+        self.assertRedirects(self.client.post(url, {"actual": "prueba-temporal-admin"}), reverse("gestion"))
         self.assertFalse(Partido.objects.filter(pk=self.p.pk).exists())
         self.assertFalse(Foto.objects.filter(pk=foto.pk).exists())
         self.assertTrue(Partido.objects.filter(pk=otra.pk).exists())

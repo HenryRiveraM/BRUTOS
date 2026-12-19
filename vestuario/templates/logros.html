@@ -21,7 +21,7 @@
     {% for fila in notas %}
     <a href="{% url 'jornada' fila.partido.pk %}" title="{{ fila.partido.rival }}">
       <b>{{ fila.nota|floatformat:1|default:"—" }}</b>
-      <i style="height:{{ fila.nota|stringformat:'f'|default:'0' }}rem"></i>
+      <i data-nota="{{ fila.nota|stringformat:'f'|default:'0' }}"></i>
       <small>{{ fila.partido.inicio|date:"d M" }}</small>
     </a>
     {% endfor %}

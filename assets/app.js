@@ -15,6 +15,8 @@
   });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
   document.addEventListener('DOMContentLoaded', async () => {
+    document.querySelectorAll('[data-seleccionar]').forEach(input => input.onclick = () => input.select());
+    document.querySelectorAll('[data-nota]').forEach(barra => barra.style.height = Number(barra.dataset.nota) + 'rem');
     const temas = document.querySelectorAll('.tema');
     function apariencia() {
       const oscuro = raiz.classList.contains('noche');

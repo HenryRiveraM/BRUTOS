@@ -16,7 +16,7 @@ from .models import Dispositivo, Jugador, Partido, Ventana, Participacion
 class AppTests(TestCase):
     def setUp(self):
         self.a = Jugador.objects.create_user(username="Rivera", password="inicial-Largo10")
-        self.admin = Jugador.objects.create(username="gestor", is_staff=True)
+        self.admin = Jugador.objects.create_user(username="gestor", password="prueba-temporal-admin", is_staff=True)
         self.client.force_login(self.a)
         self.p = Partido.objects.create(inicio=timezone.now()+timedelta(minutes=90), rival="Cocos")
 
@@ -33,7 +33,8 @@ class AppTests(TestCase):
         self.assertEqual(self.client.post(url, {'jugador':self.a.pk}).status_code, 403)
         self.client.force_login(self.admin)
         self.assertEqual(self.client.post(url, {'jugador':self.admin.pk}).status_code, 404)
-        enlace = self.client.post(url, {'jugador':self.a.pk}).context['enlace']
+        self.assertRedirects(self.client.post(url, {'jugador':self.a.pk}), reverse('gestion'))
+        enlace = self.client.post(url, {'jugador':self.a.pk,'actual':'prueba-temporal-admin'}).context['enlace']
         self.client.logout()
         pagina = self.client.get(enlace, follow=True)
         self.assertTrue(pagina.context['validlink'])

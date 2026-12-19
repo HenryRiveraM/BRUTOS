@@ -5,6 +5,7 @@
 <button id="instalar" hidden>Instalar Bruto FC</button></section>
 <section class="bloque"><h2>Apariencia</h2><p>Se guarda en este navegador.</p>
 <button class="tema">Modo oscuro</button></section></div>
+<a class="bloque fila" href="{% url 'seguridad' %}"><b>Seguridad de mi cuenta →</b></a>
 {% if publica %}<section class="bloque"><h2>Avisos del equipo</h2>
 <p>Recibe convocatorias, votaciones pendientes y un recordatorio durante las dos horas previas al cierre de Fantasy. En iPhone, abre primero la app instalada.</p>
 <form id="push" method="post" action="{% url 'suscribir' %}" data-activo="{{ vinculado|yesno:'1,0' }}" data-clave="{{ publica }}">{% csrf_token %}

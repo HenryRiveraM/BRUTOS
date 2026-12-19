@@ -8,7 +8,7 @@
   <form method="post" class="acciones">
     {% csrf_token %}
     <a class="enlace" href="{% url 'acta' p.pk %}">Cancelar</a>
-    <button>Eliminar definitivamente</button>
+    {% include "confirmacion.html" %}<button>Eliminar definitivamente</button>
   </form>
 </section>
 {% endblock %}

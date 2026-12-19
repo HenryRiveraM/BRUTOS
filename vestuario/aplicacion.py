@@ -22,6 +22,9 @@ from pywebpush import WebPushException, webpush
 from requests.exceptions import RequestException
 
 from .models import ClavePush, Dispositivo, Jugador, Partido, Ventana
+from django.contrib import messages
+from django.shortcuts import redirect
+from .seguridad import confirmar
 from .views import administrador, solo_jugador
 
 ORIGEN = 'https://brutos-fc.vercel.app'
@@ -34,6 +37,9 @@ FIRMAS = jwt.PyJWKClient(EMISOR + '/.well-known/jwks', timeout=5)
 def recuperar(request):
     jugador = get_object_or_404(Jugador, pk=request.POST.get('jugador'), is_active=True,
                                 is_staff=False, is_superuser=False)
+    if not confirmar(request):
+        messages.error(request, "Verifica tu contraseña y, si lo activaste, el código de verificación.")
+        return redirect("gestion")
     ruta = reverse('restablecer', args=[urlsafe_base64_encode(str(jugador.pk).encode()),
                                         default_token_generator.make_token(jugador)])
     return render(request, 'recuperar.html', {'destino': jugador, 'enlace': request.build_absolute_uri(ruta)})
@@ -74,6 +80,8 @@ def app(request):
 @solo_jugador
 @require_POST
 def suscribir(request):
+    if len(request.body) > 8192:
+        return HttpResponse(status=413)
     try:
         datos = json.loads(request.body)
         endpoint = datos['endpoint']
@@ -146,6 +154,8 @@ def enviar():
 @require_POST
 def programados(request):
     token = request.headers.get('Authorization', '').removeprefix('Bearer ')
+    if len(token) > 16384 or token.count('.') != 2:
+        return HttpResponse(status=403)
     try:
         llave = FIRMAS.get_signing_key_from_jwt(token)
         datos = jwt.decode(token, llave.key, algorithms=['RS256'], audience=ORIGEN, issuer=EMISOR,

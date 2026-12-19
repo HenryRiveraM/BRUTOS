@@ -1,0 +1,2 @@
+<label>Confirma tu contraseña<input type="password" name="actual" autocomplete="current-password" required></label>
+{% if user.segundofactor %}{% include "codigo_factor.html" %}{% endif %}

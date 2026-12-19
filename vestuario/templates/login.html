@@ -3,6 +3,6 @@
 <section class="acceso-form"><p class="etiqueta"><i class="rayas"></i>Área de jugadores</p><h1>Entrar al<br>vestuario<span>.</span></h1>
 {% if request.GET.restablecida %}<p class="aviso success">Contraseña actualizada. Inicia sesión.</p>{% endif %}
 {% if espera %}<p class="aviso">Demasiados intentos. Vuelve a probar en diez minutos.</p>{% endif %}
-<form method="post" class="formulario">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button>Iniciar sesión →</button></form>
+<form method="post" class="formulario">{% csrf_token %}{{ form.as_p }}{% include "codigo_factor.html" %}<input type="hidden" name="next" value="{{ next }}"><button>Iniciar sesión →</button></form>
 <details><summary>¿Olvidaste tu contraseña?</summary><p>Pide al administrador del club un enlace de recuperación para tu usuario. Ábrelo en privado antes de 30 minutos para elegir una contraseña nueva.</p></details>
 <p class="muted">¿Primera vez aquí? Abre la invitación del administrador o <a class="enlace" href="{% url 'codigo' %}">ingresa tu código</a>.</p></section></div>{% endblock %}

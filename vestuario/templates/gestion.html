@@ -6,9 +6,9 @@
 <div class="dupla"><section class="bloque"><h2>Nueva jornada</h2><script defer src="/assets/rival.js"></script><form method="post" class="formulario">{% csrf_token %}{{ form.as_p }}<button>Crear jornada</button></form></section>
 <section class="bloque"><h2>Invitar al plantel</h2><p>Cada enlace sirve para un jugador y vence en siete días. Comparte el enlace o muestra su QR.</p><form method="post" action="{% url 'invitar' %}">{% csrf_token %}<button>Crear invitación</button></form>
 {% for i in invitaciones %}<details><summary>Invitación {{ forloop.revcounter }} · hasta {{ i.vence|date:"d M" }}</summary>
-{% url 'alta' i.codigo as ruta %}<input aria-label="Enlace de invitación" readonly value="{{ request.scheme }}://{{ request.get_host }}{{ ruta }}" onclick="this.select()"><small>Código: {{ i.codigo }}</small><img class="qr" alt="QR de invitación" loading="lazy" src="{% url 'qr' i.codigo %}"></details>{% endfor %}</section></div>
+{% url 'alta' i.codigo as ruta %}<input aria-label="Enlace de invitación" readonly value="{{ request.scheme }}://{{ request.get_host }}{{ ruta }}" data-seleccionar><small>Código: {{ i.codigo }}</small><img class="qr" alt="QR de invitación" loading="lazy" src="{% url 'qr' i.codigo %}"></details>{% endfor %}</section></div>
 <section class="bloque"><h2>Gestionar jornadas</h2>{% for p in partidos %}<a class="fila" href="{% url 'acta' p.pk %}"><b>{{ p.rival }}</b><span>{{ p.inicio|date:"d M Y · H:i" }} ↗</span></a>{% empty %}<p>Crea el primer partido para abrir los formularios.</p>{% endfor %}</section><details><summary>Recuperar contraseña de un jugador</summary>
 <p>Confirma su identidad antes de generar el enlace.</p>
 <form class="formulario" method="post" action="{% url 'recuperar' %}">{% csrf_token %}
 <label>Jugador<select name="jugador" required><option value="">Selecciona una cuenta</option>{% for j in cuentas %}<option value="{{ j.pk }}">{{ j.nombre }} · @{{ j.username }}</option>{% endfor %}</select></label>
-<button>Generar enlace privado</button></form></details>{% endblock %}
+{% include "confirmacion.html" %}<button>Generar enlace privado</button></form></details>{% endblock %}

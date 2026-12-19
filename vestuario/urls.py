@@ -5,7 +5,10 @@ from . import views as v
 from .fantasy import fantasy
 from .avanzadas import estadisticas
 
+from .seguridad import Restablecer, seguridad
+
 urlpatterns = [
+    path("vestuario/seguridad/", seguridad, name="seguridad"),
     path("manifest.webmanifest", v.publico, {"archivo": "manifest.webmanifest"}),
     path("sw.js", v.publico, {"archivo": "sw.js"}),
     path("vestuario/app/", app.app, name="app"),
@@ -13,7 +16,7 @@ urlpatterns = [
     path("avisos/programados/", app.programados),
     path("vestuario/gestion/recuperar/", app.recuperar, name="recuperar"),
     path("entrar/recuperar/<uidb64>/<token>/", PasswordResetConfirmView.as_view(
-        template_name="restablecer.html", success_url="/entrar/?restablecida=1"), name="restablecer"),
+        form_class=Restablecer, template_name="restablecer.html", success_url="/entrar/?restablecida=1"), name="restablecer"),
     path("vestuario/estadisticas/", estadisticas, name="estadisticas"),
     path("vestuario/fantasy/", fantasy, name="fantasy"),
     path("", v.publico, {"archivo": "index.html"}, name="club"),

@@ -1,5 +1,4 @@
 from functools import wraps
-from hashlib import sha256
 from io import BytesIO
 from uuid import UUID
 
@@ -9,7 +8,8 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
-from django.core.cache import cache
+from .seguridad import Acceso, confirmar, ingreso_permitido
+from .models import Intento
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import F, Q
@@ -43,21 +43,21 @@ class Ingreso(LoginView):
     def get_default_redirect_url(self):
         return reverse("gestion") if self.request.user.is_staff else super().get_default_redirect_url()
 
+    authentication_form = Acceso
+
     def post(self, request, *args, **kwargs):
-        nombre = request.POST.get("username", "").casefold()
-        self.clave = "ingreso:" + sha256(nombre.encode()).hexdigest()
-        if cache.get(self.clave, 0) >= 12:
-            return render(request, self.template_name, {"form": self.get_form(), "espera": True}, status=429)
+        if not ingreso_permitido(request):
+            respuesta = render(request, self.template_name, {"form": Acceso(request), "espera": True}, status=429)
+            respuesta["Retry-After"] = "600"
+            return respuesta
         return super().post(request, *args, **kwargs)
 
-    def form_invalid(self, form):
-        cache.add(self.clave, 0, 600)
-        cache.incr(self.clave)
-        return super().form_invalid(form)
-
     def form_valid(self, form):
-        cache.delete(self.clave)
-        return super().form_valid(form)
+        Intento.objects.filter(pk=self.request.limite_cuenta).delete()
+        respuesta = super().form_valid(form)
+        if self.request.user.is_staff:
+            self.request.session.set_expiry(8 * 3600)
+        return respuesta
 
 
 def solo_jugador(vista):
@@ -104,6 +104,8 @@ def alta(request, codigo):
         invitacion.usada = True
         invitacion.save(update_fields=["usada"])
         login(request, jugador)
+        if jugador.is_staff:
+            request.session.set_expiry(8 * 3600)
         return redirect("gestion" if jugador.is_staff else "vestuario")
     return render(request, "alta.html", {"form": form, "invitacion": invitacion})
 
@@ -484,6 +486,9 @@ def acta(request, pk):
 @require_http_methods(["GET", "POST"])
 def eliminar_jornada(request, pk):
     if request.method == "POST":
+        if not confirmar(request):
+            messages.error(request, "Confirma tu contraseña y, si lo activaste, el código de verificación.")
+            return redirect("eliminar_jornada", pk)
         with transaction.atomic():
             partido = get_object_or_404(Partido.objects.select_for_update(), pk=pk)
             rival = partido.rival

@@ -172,3 +172,16 @@ class Dispositivo(models.Model):
     endpoint = models.TextField(unique=True)
     claves = models.JSONField()
     enviados = models.JSONField(default=list)
+
+
+class Intento(models.Model):
+    clave = models.CharField(max_length=64, primary_key=True)
+    vence = models.DateTimeField(db_index=True)
+    cantidad = models.PositiveIntegerField(default=0)
+
+
+class SegundoFactor(models.Model):
+    jugador = models.OneToOneField(Jugador, on_delete=models.CASCADE)
+    secreto = models.TextField()
+    ultimo = models.BigIntegerField()
+    respaldos = models.JSONField()

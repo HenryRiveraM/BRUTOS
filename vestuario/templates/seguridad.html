@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Seguridad de mi cuenta{% endblock %}
+{% block contenido %}
+<a class="enlace" href="{% url 'app' %}">← Mi app</a>
+<h1>Seguridad<span>.</span></h1>
+{% if codigos %}
+<section class="bloque"><h2>Guarda estos códigos ahora</h2>
+<p>Se activaron los dos pasos. Guarda los ocho códigos fuera del teléfono, en un lugar privado. Cada uno sirve una vez si pierdes el autenticador. Al salir de esta página no podrás verlos de nuevo.</p>
+<ul>{% for c in codigos %}<li><code>{{ c }}</code></li>{% endfor %}</ul></section>
+{% endif %}
+<section class="bloque"><h2>Verificación en dos pasos</h2>
+<form method="post" class="formulario">{% csrf_token %}
+{% if activo %}
+<p>Activa. Para entrar usa tu contraseña y el código de tu autenticador. No compartas códigos por WhatsApp.</p>
+<details><summary>Desactivar verificación</summary>{% include "confirmacion.html" %}
+<button name="accion" value="desactivar">Desactivar dos pasos</button></details>
+{% elif qr %}
+<p>Escanea este QR desde tu app de autenticación o copia la clave manual. Tienes diez minutos. No compartas la imagen ni la clave.</p>
+<img class="qr" src="{{ qr }}" alt="QR privado de configuración">
+<code>{{ secreto }}</code>
+{% include "confirmacion.html" %}
+<label>Código del autenticador<input name="codigo" required inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code"></label>
+<button name="accion" value="activar">Confirmar y activar</button>
+{% else %}
+<p>Protege tu cuenta con una app de autenticación. El código cambia cada 30 segundos y funciona sin señal. Al activar o desactivar los dos pasos se cerrarán tus otras sesiones.</p>
+<button name="accion" value="preparar">Configurar dos pasos</button>
+{% endif %}
+</form></section>
+<section class="bloque"><h2>Cambiar contraseña</h2>
+<p>Usa una frase única de al menos 15 caracteres. El cambio cierra las otras sesiones y desconecta los avisos.</p>
+<form class="formulario" method="post">{% csrf_token %}{{ form.as_p }}{% if activo %}{% include "codigo_factor.html" %}{% endif %}
+<button name="accion" value="clave">Cambiar contraseña</button></form>
+</section>{% endblock %}
