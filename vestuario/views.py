@@ -240,6 +240,8 @@ def jornada(request, pk):
                              for j in propuesta.puestos if j in fichas]
                 plantillas.append((fichas[propuesta.autor_id].jugador, titulares))
         datos["debut"] = es_debut(p)
+        datos["segunda"] = (p.rival.strip().casefold() == "sport matozoide"
+                            and timezone.localdate(p.inicio).isoformat() == "2026-12-19")
         datos["walkover"] = datos_jornada(p)[0]
         datos.update(ganadores=premios[pk], plantillas=plantillas,
                      resultados=[(f.jugador, fila) for f in fichas.values() for fila in f.historial if fila["partido"].pk == pk])
