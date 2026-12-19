@@ -1,0 +1,19 @@
+name: Avisos del vestuario
+on:
+  schedule:
+    - cron: '12,42 * * * *'
+  workflow_dispatch:
+permissions:
+  id-token: write
+concurrency: avisos-bruto
+jobs:
+  notificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Revisar ventanas abiertas y cierre de Fantasy
+        run: |
+          host=https://brutos-fc.vercel.app
+          token=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$host" | jq -er .value)
+          echo "::add-mask::$token"
+          curl -fsS -X POST -H "Authorization: Bearer $token" "$host/avisos/programados/"
