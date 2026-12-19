@@ -8,8 +8,8 @@
 <div class="plantel">
   {% for t in tarjetas %}
     <article class="polera">
-      {% if t.foto %}<div class="con-foto"><img class="accion-debut toma-{{ t.foto }}" loading="lazy" src="/assets/debut/mini/{{ t.foto }}.webp" alt="{{ t.nombre }} en el debut">{% endif %}
-      <div class="espalda" data-polera="{{ t.polera }}" aria-hidden="true"></div>{% if t.foto %}</div>{% endif %}
+      {% if t.retrato %}<div class="con-foto"><img class="accion-debut" loading="lazy" src="{% url 'foto_plantel' t.retrato 'retrato' %}" alt="{{ t.nombre }}">{% elif t.foto %}<div class="con-foto"><img class="accion-debut toma-{{ t.foto }}" loading="lazy" src="/assets/debut/mini/{{ t.foto }}.webp" alt="{{ t.nombre }} en el debut">{% endif %}
+      <div class="espalda" data-polera="{{ t.polera }}" aria-hidden="true"></div>{% if t.retrato or t.foto %}</div>{% endif %}
       <h2><span>#{{ t.dorsal }}</span>
         {% if t.ficha and not user.is_staff %}<a href="{% url 'ficha' t.ficha.jugador.pk %}">{{ t.nombre }}&nbsp;↗</a>{% else %}{{ t.nombre }}{% endif %}
       </h2>

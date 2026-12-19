@@ -185,3 +185,9 @@ class SegundoFactor(models.Model):
     secreto = models.TextField()
     ultimo = models.BigIntegerField()
     respaldos = models.JSONField()
+
+
+class FotoPlantel(models.Model):
+    jugador = models.OneToOneField(Jugador, on_delete=models.CASCADE)
+    retrato = models.BinaryField(null=True)
+    cancha = models.BinaryField(null=True)

@@ -9,7 +9,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from .seguridad import Acceso, confirmar, ingreso_permitido
-from .models import Intento
+from .models import FotoPlantel, Intento
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import F, Q
@@ -143,6 +143,10 @@ def camino(request):
 @login_required
 def plantel(request):
     tarjetas, total = resumen_plantel()
+    retratos = set(FotoPlantel.objects.filter(retrato__isnull=False).values_list("jugador_id", flat=True))
+    for tarjeta in tarjetas:
+        if tarjeta["ficha"] and tarjeta["ficha"].jugador.pk in retratos:
+            tarjeta["retrato"] = tarjeta["ficha"].jugador.pk
     return render(request, "plantel.html", {
         "tarjetas": tarjetas, "total": total,
         "total_chelas": sum(t["chelas"] for t in tarjetas),
@@ -171,6 +175,8 @@ def ficha(request, pk):
     if pk not in fichas:
         raise Http404
     datos = individual(fichas[pk], fichas, jornadas_publicadas())
+    datos["dorsal"] = dorsal_plantel(fichas[pk].jugador)
+    datos["cancha"] = FotoPlantel.objects.filter(jugador_id=pk, cancha__isnull=False).exists()
     datos.update(ficha=fichas[pk], foto=foto_debut(fichas[pk].jugador))
     return render(request, "ficha.html", datos)
 
@@ -193,6 +199,8 @@ def perfil(request):
 def retrato(request, pk):
     foto = get_object_or_404(Jugador.objects.only("retrato"), pk=pk).retrato
     if not foto:
+        if FotoPlantel.objects.filter(jugador_id=pk, retrato__isnull=False).exists():
+            return redirect("foto_plantel", pk, "retrato")
         return redirect("/assets/escudo-oscuro.webp")
     return HttpResponse(bytes(foto), content_type="image/webp")
 
@@ -327,6 +335,34 @@ def accion(request, pk, tipo):
 @login_required
 def foto(request, pk):
     return HttpResponse(bytes(get_object_or_404(Foto, pk=pk).imagen), content_type="image/webp")
+
+
+@login_required
+@never_cache
+def foto_plantel(request, pk, tipo):
+    if tipo not in ("retrato", "cancha"):
+        raise Http404
+    imagen = FotoPlantel.objects.filter(jugador_id=pk, jugador__is_active=True).values_list(tipo, flat=True).first()
+    if not imagen:
+        raise Http404
+    return HttpResponse(bytes(imagen), content_type="image/webp")
+
+
+@administrador
+@require_POST
+def subir_plantel(request):
+    tipo = request.POST.get("tipo")
+    pk = request.POST.get("jugador", "")
+    if tipo not in ("retrato", "cancha") or not pk.isdecimal() or len(pk) > 18:
+        raise Http404
+    jugador = get_object_or_404(Jugador, pk=pk, is_active=True, is_staff=False, is_superuser=False)
+    try:
+        imagen = imagen_web(request.FILES.get("foto"), 900 if tipo == "retrato" else 2000)
+        FotoPlantel.objects.update_or_create(jugador=jugador, defaults={tipo: imagen})
+        messages.success(request, f"Foto de {jugador.nombre} guardada.")
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
+    return redirect("gestion")
 
 
 @administrador

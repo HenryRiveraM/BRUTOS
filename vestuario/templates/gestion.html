@@ -3,6 +3,13 @@
 <a class="bloque fila" href="{% url 'estadisticas' %}"><b>Estadísticas avanzadas</b><span>Equipo →</span></a>
 <a class="bloque fila" href="{% url 'camino' %}"><b>Camino a la clasificación</b><span>Top 32 →</span></a>
 <a class="bloque fila" href="{% url 'fantasy' %}"><b>Bruto Fantasy</b><span>Ver liga →</span></a>
+<details class="bloque"><summary>Fotos del plantel</summary>
+<form class="formulario" method="post" enctype="multipart/form-data" action="{% url 'subir_plantel' %}">{% csrf_token %}
+<label>Jugador<select name="jugador" required><option value="">Selecciona un jugador</option>{% for j in cuentas %}<option value="{{ j.pk }}">{{ j.nombre }}</option>{% endfor %}</select></label>
+<label>Foto<select name="tipo"><option value="retrato">Retrato del plantel</option><option value="cancha">En cancha para la ficha</option></select></label>
+<label>JPG, PNG o WebP de hasta 4 MB<input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required></label>
+<p>Reemplaza la foto seleccionada. Solo se verá dentro del vestuario.</p><button>Guardar foto</button>
+</form></details>
 <div class="dupla"><section class="bloque"><h2>Nueva jornada</h2><script defer src="/assets/rival.js"></script><form method="post" class="formulario">{% csrf_token %}{{ form.as_p }}<button>Crear jornada</button></form></section>
 <section class="bloque"><h2>Invitar al plantel</h2><p>Cada enlace sirve para un jugador y vence en siete días. Comparte el enlace o muestra su QR.</p><form method="post" action="{% url 'invitar' %}">{% csrf_token %}<button>Crear invitación</button></form>
 {% for i in invitaciones %}<details><summary>Invitación {{ forloop.revcounter }} · hasta {{ i.vence|date:"d M" }}</summary>
