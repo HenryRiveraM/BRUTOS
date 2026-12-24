@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Estadísticas avanzadas{% endblock %}
 {% block contenido %}
-<p class="etiqueta">Bruto FC · Temporada</p>
-<h1>Estadísticas<span>.</span></h1>
+{% include "franja.html" with titulo="Estadísticas" etiqueta="Bruto FC · Temporada" imagen="rapido/30" only %}
 <div class="numeros">
   <div><strong>{{ total }}</strong>Partidos oficiales</div>
   <div><strong>{{ ganados }}</strong>Victorias</div>
@@ -40,7 +39,7 @@
     <small>Cada formación recibe el resultado del partido una sola vez, aunque se use en varios tramos.</small>
   </section>
 </div>
-<section class="bloque">
+<div class="dupla"><section class="bloque">
   <h2>Siete ideal</h2>
   <p>Por puntos de la temporada en cancha, entre jugadores con ficha y sin restricciones de posición. Los empates se ordenan por nombre.</p>
   {% for j,pts in ideales %}
@@ -56,5 +55,5 @@
       {% for p in r.partidos %}<div class="fila">{{ p.inicio|date:"d M Y" }}{% if p.wo %} · Walkover{% endif %}<b>Bruto FC {{ p.goles }}–{{ p.recibidos }}</b></div>{% endfor %}
     </details>
   {% empty %}<p>Aún no hay rivales con resultados publicados.</p>{% endfor %}
-</section>
+</section></div>
 {% endblock %}

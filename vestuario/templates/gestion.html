@@ -1,8 +1,6 @@
 {% extends "base.html" %}{% block title %}Administrar club{% endblock %}{% block contenido %}
-<p class="etiqueta"><i class="rayas"></i>Administración</p><h1>Panel del club<span>.</span></h1>
-<a class="bloque fila" href="{% url 'estadisticas' %}"><b>Estadísticas avanzadas</b><span>Equipo →</span></a>
-<a class="bloque fila" href="{% url 'camino' %}"><b>Camino a la clasificación</b><span>Top 32 →</span></a>
-<a class="bloque fila" href="{% url 'fantasy' %}"><b>Bruto Fantasy</b><span>Ver liga →</span></a>
+{% include "franja.html" with titulo="Panel del club" etiqueta="Administración" imagen="negra-detalle" only %}
+{% include "atajos.html" %}
 <details class="bloque"><summary>Fotos del plantel</summary>
 <form class="formulario" method="post" enctype="multipart/form-data" action="{% url 'subir_plantel' %}">{% csrf_token %}
 <label>Jugador<select name="jugador" required><option value="">Selecciona un jugador</option>{% for j in cuentas %}<option value="{{ j.pk }}">{{ j.nombre }}</option>{% endfor %}</select></label>

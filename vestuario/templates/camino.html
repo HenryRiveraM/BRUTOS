@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Camino a la clasificación{% endblock %}
 {% block contenido %}
-<p class="etiqueta"><i class="rayas"></i>Futgol · Edición aniversario</p>
-<h1>Camino a la clasificación<span>.</span></h1>
+{% include "franja.html" with titulo="Camino a la clasificación" etiqueta="Futgol · Edición aniversario" imagen="jornada-2/mini/449" only %}
 <div class="ruta">
   <div><small>01 · En curso</small><h3>Liga</h3>Clasifican los primeros 32.</div>
   <div><small>02 · Clasificados</small><h3>4 grupos de 8</h3>32 equipos en total.</div>
@@ -21,7 +20,7 @@
   </div>
   <p><b>Desempates en orden</b> · Partidos ganados → Enfrentamiento directo → Diferencia de goles.</p>
 </section>
-<section class="bloque">
+<div class="dupla"><section class="bloque">
   <h2>¿Cuántos puntos nos faltan?</h2>
   <p>Prueba un escenario con 3 puntos por victoria, 1 por empate y 0 por derrota. Superar una estimación no garantiza el pase.</p>
   <div class="escenario">
@@ -37,5 +36,6 @@
   <label class="fila"><span><input type="checkbox" data-marcador data-gf="{{ p.goles }}" data-gc="{{ p.recibidos }}" {% if p.en_liga %}checked{% endif %}> {{ p.inicio|date:"d M" }} · {{ p.rival }}</span><b>{{ p.goles }} – {{ p.recibidos }}</b></label>
   {% empty %}<p>Aún no hay marcadores publicados.</p>{% endfor %}
 </section>
+</div>
 <script defer src="/assets/camino.js"></script>
 {% endblock %}

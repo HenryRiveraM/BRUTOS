@@ -1,0 +1,329 @@
+.vest-amplio {
+  --margen: max(3.6vw, (100% - 1800px) / 2);
+  --espacio: clamp(14px, 1.35vw, 26px);
+  display: flex;
+  flex-direction: column;
+}
+.vest-amplio .interior {
+  width: 100%;
+  flex: 1;
+  max-width: none;
+  padding-top: clamp(20px, 2vw, 40px);
+}
+@media (max-width: 760px) {
+  .vest-amplio { --margen: 16px; --espacio: 12px; }
+}
+.inicio-equipo .interior {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio);
+}
+.inicio-equipo .cabecera {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 12px;
+  grid-template-columns: 62% 38%;
+  background: linear-gradient(112deg, #58152a, #862542);
+}
+.inicio-equipo .cabecera > div {
+  padding: clamp(30px, 3vw, 58px) clamp(26px, 3.6vw, 70px);
+  align-content: center;
+}
+.inicio-equipo .cabecera img {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 48%;
+  max-height: none;
+  min-height: 0;
+  object-position: 50% 83%;
+  mask-image: linear-gradient(100deg, transparent 6%, black 54%);
+}
+.inicio-equipo .cabecera h1 {
+  font-size: clamp(4rem, 6.4vw, 8rem);
+  margin: .15em 0 .22em;
+}
+.inicio-equipo .dorsal-saludo {
+  font-size: min(21vw, 405px);
+  padding-bottom: .07em;
+  right: 2%;
+}
+.inicio-equipo .numeros {
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.vest-amplio .numeros:not(.recuento) > div {
+  padding: clamp(14px, 1.3vw, 26px) clamp(18px, 2vw, 40px);
+  font-size: clamp(.92rem, 1vw, 1.12rem);
+  font-weight: 500;
+}
+.vest-amplio .numeros:not(.recuento) strong { font-size: clamp(3rem, 3.5vw, 4.3rem); }
+.atajos, .actualidad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio);
+}
+.vest-amplio .atajo {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-height: clamp(190px, 14.5vw, 290px);
+  padding: clamp(20px, 1.85vw, 36px);
+  background: #211b20;
+  color: var(--crema);
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px #ffffff26;
+}
+.vest-amplio .atajo:hover { text-decoration: none; }
+.atajo img, .atajo::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  object-fit: cover;
+  filter: saturate(.72);
+}
+.atajo::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(90deg,#120f15b8,transparent 90%), linear-gradient(0deg,#0b090df2,transparent 80%);
+}
+.rendimiento img { object-position: 50% 25%; }
+.medallas img { object-position: 50% 47%; }
+.clasificacion img { object-position: 50% 55%; }
+.atajo svg {
+  margin-bottom: auto;
+  color: #ffdaa7;
+  width: 32px;
+  height: 32px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+.vest-amplio .atajo h2 {
+  margin: 24px 0 9px;
+  font-size: clamp(1.85rem, 2.36vw, 2.88rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+.atajo span { font-size: .94rem; font-weight: 550; }
+.atajo::after {
+  content: "↗";
+  position: absolute;
+  top: clamp(16px, 1.5vw, 28px);
+  right: clamp(16px, 1.5vw, 28px);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font-size: 1.25rem;
+  border-radius: 50%;
+  background: #131116a8;
+  border: 1px solid #fff8;
+}
+.atajo:is(:hover,:focus-visible)::after { background: var(--crema); color: var(--granate); }
+@media (prefers-reduced-motion: no-preference) and (hover:hover) {
+  .atajo img { transition: transform .35s ease; }
+  .atajo:hover img { transform: scale(1.045); }
+}
+.actualidad .bloque { margin: 0; border-radius: 10px; }
+.actualidad .bloque:first-child { grid-column: span 2; }
+.actualidad h2 { padding-bottom: 14px; border-bottom: 1px solid var(--borde); }
+.proximo, .destacado { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.proximo { justify-content: space-between; flex-wrap: wrap; }
+.proximo .bot { flex-shrink: 0; }
+.destacado img { border-radius: 50%; object-fit: cover; border: 2px solid #c9b392; }
+.destacado b { font-size: 1.45rem; }
+@media (max-width: 960px) {
+  .actualidad { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .actualidad .bloque:first-child { grid-column: auto; }
+}
+@media (max-width: 760px) {
+  .inicio-equipo .cabecera { grid-template-columns: 76% 24%; }
+  .inicio-equipo .cabecera > div { padding: 24px 16px; }
+  .inicio-equipo .cabecera .etiqueta { font-size: .62rem; letter-spacing: .09em; }
+  .inicio-equipo .cabecera h1 { font-size: clamp(2.5rem, 9.8vw, 4rem); margin: 18px 0; }
+  .inicio-equipo .cabecera img { object-position: 67% 65%; }
+  .inicio-equipo .dorsal-saludo { font-size: min(43vw, 215px); right: 6%; }
+  .inicio-equipo .numeros { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .vest-amplio .numeros:not(.recuento) strong { font-size: 2.65rem; }
+  .atajos, .actualidad { grid-template-columns: minmax(0,1fr); }
+  .vest-amplio .atajo { min-height: 148px; padding: 18px; }
+  .atajo svg { width: 25px; height: 25px; }
+  .vest-amplio .atajo h2 { margin: 20px 0 5px; }
+}
+
+/* Interior del vestuario */
+.vest-amplio .franja {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: clamp(175px, 14vw, 265px);
+  margin-bottom: var(--espacio);
+  padding: 0;
+  border-radius: 12px;
+  background: var(--vino, linear-gradient(112deg, #58152a, #862542));
+  color: var(--crema);
+}
+.franja > div:first-child {
+  width: 65%;
+  padding: clamp(28px, 2.65vw, 50px) 0 clamp(28px, 2.65vw, 50px) clamp(26px, 3.6vw, 70px);
+}
+.franja :is(.fondo-franja, .foto-ficha) {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 48%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  object-fit: cover;
+  mask-image: linear-gradient(100deg, transparent 6%, black 54%);
+}
+.franja img[src*="detalle"] { object-position: 50% 79%; }
+.franja img[src*="rapido/30"] { object-position: 50% 21%; }
+.franja img[src*="equipo-"] { object-position: 50% 43%; }
+.franja .accion-debut { object-position: 50% 30%; }
+.franja img[src*="mini/390"] { object-position: 50% 33%; }
+.franja img[src*="mini/449"] { object-position: 50% 58%; }
+.franja img[src*="rapido/35"], .franja img[src*="mini/32"], .atajo img[src*="mini/32"] { object-position: 50% 16%; }
+.vest-amplio .franja h1 {
+  margin: .17em 0 0;
+  font-size: clamp(3.35rem, 5.1vw, 6.4rem);
+  text-wrap: balance;
+}
+.vest-amplio .franja h1 span { color: #ebc796; }
+.franja h1 + :is(p, b), .editar-ficha { display: inline-block; margin-top: 16px; }
+.editar-ficha { text-decoration: underline; text-underline-offset: 4px; }
+.ficha-cab img { flex: none; border: 2px solid #ebc796; }
+.ficha-cab > div, .vest-amplio :is(.formulario, .formulario > *, .dos > *, .dupla > *, .tablero-equipo > *) { min-width: 0; }
+.vest-amplio :is(.bloque, details, .polera, .numeros, .ruta, .boleta, .insignia, .con-foto, .saldo) { border-radius: 10px; }
+.vest-amplio :is(.numeros, .ruta, .boleta) { overflow: hidden; }
+.vest-amplio:not(.inicio-equipo) :is(.atajos, .bloque, .boleta) { margin-bottom: var(--espacio); }
+.vest-amplio .dupla { margin-block: var(--espacio); gap: var(--espacio); align-items: stretch; }
+.vest-amplio:not(.inicio-equipo) .dupla > :is(.bloque,.boleta), .vest-amplio .calendario .partido { margin: 0; }
+.vest-amplio .dupla h2, .tabla-ranking thead { border-bottom: 1px solid var(--borde); }
+.dupla h2 { padding-bottom: 14px; }
+.convocatoria .boleta-portada, .convocatoria .boleta-estado { padding: clamp(16px, 1.65vw, 30px); }
+.vest-amplio .convocatoria h2 { font-size: clamp(1.9rem,3vw,2.75rem); }
+.convocatoria .boleta h2 { border: 0; padding: 0; }
+.jugadores-acta { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.jugadores-acta fieldset { border-radius: 8px; }
+.jugadores-acta legend { padding-inline: 6px; }
+.fantasy #equipo { border-left: 5px solid var(--acento, var(--granate)); }
+@media (min-width: 960px) {
+  .fantasy #equipo { display: grid; grid-template-columns: 2fr 3fr; gap: var(--espacio); align-items: center; }
+}
+.vest-amplio:not(.inicio-equipo) .numeros:not(.recuento) { grid-template-columns: repeat(6, minmax(0,1fr)); margin-block: var(--espacio); }
+.vest-amplio .ruta { margin-block: var(--espacio); }
+.vest-amplio .interior > .enlace:first-child, .pizarra > .enlace:first-child { margin-bottom: 8px; padding-top: 0; }
+.vest-amplio .rayas { flex-shrink: 0; }
+.vest-amplio .dos { grid-template-columns: repeat(2, minmax(0,1fr)); }
+
+/* Calendario, plantel y clasificación */
+.calendario {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr));
+  gap: var(--espacio);
+}
+.calendario .partido { gap: clamp(14px, 1.4vw, 26px); padding: clamp(18px, 1.65vw, 32px); }
+.calendario .fecha { border-radius: 6px; }
+.calendario .fecha b { font-size: 2.45rem; }
+.calendario .partido strong { font: 700 2.3rem/1 var(--display); }
+.calendario .partido p { font-size: .9rem; }
+.resumen-plantel { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.resumen-plantel b { white-space: nowrap; }
+.resumen-plantel .bot { margin: 0; border-radius: 6px; }
+.vest-amplio .plantel { gap: var(--espacio); margin-top: var(--espacio); }
+.polera > :is(.con-foto, .espalda) { max-width: 100%; }
+.vest-amplio .polera h2 { font-size: clamp(1.45rem, 2.1vw, 2.5rem); line-height: 1.1; }
+.vest-amplio .polera p { border-color: var(--borde); }
+.tabla-ranking { width: 100%; border-collapse: collapse; text-align: center; font-variant-numeric: tabular-nums; }
+.tabla-ranking :is(td, th) { padding: 10px 8px; }
+.tabla-ranking thead { font-size: .85rem; color: var(--suave, #60554d); }
+.tabla-ranking tr + tr { border-top: 1px solid var(--borde); }
+.tabla-ranking tr > :nth-child(2) { text-align: left; }
+.tabla-ranking tbody tr { position: relative; }
+.tabla-ranking a::after { content: ""; position: absolute; inset: 0; }
+.tabla-ranking .mi-puesto, .tabla-ranking tbody tr:hover { background: var(--elevado, #f3e7dd); }
+.tabla-ranking td:last-child { font: 700 1.75rem/1 var(--display); color: var(--oro, var(--granate)); }
+.tabla-ranking td span { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; }
+.tabla-ranking tr:nth-child(-n+3) td span { background: var(--oro, var(--granate)); color: var(--fondo, var(--crema)); font-weight: 700; }
+
+/* Pizarras y Fantasy */
+.vest-amplio .pizarra, .vest-amplio form.tactica { max-width: none; }
+.pizarra .tactica, #fantasy-form {
+  padding: clamp(14px, 1.8vw, 32px);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--panel, #fffaf2);
+  margin-bottom: var(--espacio);
+}
+.vest-amplio .fantasy-nav { gap: 8px; }
+.vest-amplio .fantasy-nav a {
+  background: var(--panel, #fffaf2);
+  border: 1px solid var(--borde);
+  padding: 10px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+.fantasy-nav a:hover { border-color: currentColor; }
+.fantasy #equipo h2 { margin: 6px 0; }
+#fantasy-form .saldo { margin-top: 0; }
+#fantasy-form button[type=submit] { margin-bottom: 0; }
+@media (min-width: 960px) {
+  .siete .tablero-equipo {
+    display: grid;
+    grid-template-columns: minmax(0,1.2fr) minmax(0,1fr);
+    grid-template-rows: auto auto auto 1fr;
+    gap: 12px var(--espacio);
+    margin-top: 16px;
+  }
+  .siete .tablero-equipo > .cancha { grid-area: 1 / 1 / 5 / 2; margin: 0; }
+  .siete .tablero-equipo > .cancha:not(.libre) { min-height: clamp(540px, 40vw, 760px); }
+  .siete .tablero-equipo > .banca { margin-bottom: 0; }
+  .formulario-perfil { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .formulario-perfil > :is(button, .errorlist) { grid-column: 1/-1; }
+  .vest-amplio .insignias { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .vest-amplio .insignia { padding: clamp(16px, 1.5vw, 28px); }
+  .vest-amplio .polera p { font-size: .94rem; }
+}
+@media (max-width: 1050px) {
+  .vest-amplio:not(.inicio-equipo) .numeros:not(.recuento) { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+  .vest-amplio .franja { min-height: 142px; }
+  .franja > div:first-child { width: 78%; padding: 22px 0 22px 16px; }
+  .franja :is(.fondo-franja, .foto-ficha) { mask-image: linear-gradient(100deg, transparent 8%, black 90%); }
+  .vest-amplio .franja h1 { font-size: clamp(2.1rem, 8.8vw, 3.2rem); }
+  .franja .etiqueta { font-size: .62rem; letter-spacing: .09em; }
+  .franja .ficha-cab { gap: 10px; }
+  .franja .ficha-cab img { width: 50px; height: 50px; }
+  .vest-amplio .dupla { grid-template-columns: minmax(0,1fr); }
+  .tabla-ranking .detalle { display: none; }
+  .tabla-ranking :is(td, th) { padding-inline: 4px; }
+  .calendario .partido { gap: 10px; padding: 14px; }
+  .calendario .partido h3, .calendario .partido strong { font-size: 1.35rem; }
+  .calendario .fecha { min-width: 46px; }
+  .calendario .fecha b { font-size: 1.85rem; }
+  .calendario .partido p { font-size: .8rem; }
+  .vest-amplio .fantasy-nav a { padding: 10px; font-size: .8rem; }
+  .vest-amplio .polera h2 { font-size: 1.35rem; }
+}
+@media (max-width: 560px) {
+  .vest-amplio:not(.inicio-equipo) .numeros:not(.recuento) { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .vest-amplio:not(.inicio-equipo) .numeros:not(.recuento) > div { padding: 12px; }
+  .vest-amplio .siete .tablero-equipo { margin-inline: -8px; }
+}

@@ -1,3 +1,30 @@
-{% extends "base.html" %}{% block title %}Ranking{% endblock %}{% block contenido %}<p class="etiqueta"><i class="rayas"></i>Temporada del equipo</p><h1>Ranking<span>.</span></h1>
-<section class="bloque"><h2>En la cancha</h2>{% for f in cancha %}<a class="fila" href="{% url 'ficha' f.jugador.pk %}"><span>{{ forloop.counter }}. {{ f.jugador.nombre }}</span><b>{{ f.puntos }} pts</b></a>{% endfor %}</section>
-<details><summary>Cómo se suman los puntos</summary><p>Jugar suma 1 punto, cada gol suma 3, cada asistencia suma 2 y el Bruto del Día suma 3. Se añade la nota media del partido redondeada cuando hay al menos tres valoraciones.</p></details>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Ranking{% endblock %}
+{% block contenido %}
+{% include "franja.html" with titulo="Ranking" etiqueta="Temporada del equipo" imagen="jornada-2/mini/390" only %}
+<section class="bloque">
+  <h2 id="titulo-ranking">En la cancha</h2>
+  <table class="tabla-ranking" aria-labelledby="titulo-ranking">
+    <thead><tr>
+      <th scope="col">Pos.</th><th scope="col">Jugador</th>
+      <th scope="col" class="detalle">Partidos</th><th scope="col" class="detalle">Goles</th>
+      <th scope="col" class="detalle">Asistencias</th><th scope="col">Nota</th>
+      <th scope="col" class="detalle">Bruto del Día</th><th scope="col">Pts</th>
+    </tr></thead>
+    <tbody>
+    {% for f in cancha %}
+      <tr{% if f.jugador.pk == user.pk %} class="mi-puesto"{% endif %}>
+        <td><span>{{ forloop.counter }}</span></td>
+        <th scope="row"><a href="{% url 'ficha' f.jugador.pk %}">{{ f.jugador.nombre }} ↗</a></th>
+        <td class="detalle">{{ f.historial|length }}</td><td class="detalle">{{ f.goles }}</td>
+        <td class="detalle">{{ f.asistencias }}</td><td>{{ f.media|floatformat:1|default:"—" }}</td>
+        <td class="detalle">{{ f.premios }}</td><td>{{ f.puntos }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="8">Todavía no hay jugadores en el ranking.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+<details><summary>Cómo se suman los puntos</summary><p>Jugar suma 1 punto, cada gol suma 3, cada asistencia suma 2 y el Bruto del Día suma 3. Se añade la nota media del partido redondeada cuando hay al menos tres valoraciones.</p></details>
+{% endblock %}

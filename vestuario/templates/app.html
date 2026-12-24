@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}Mi app{% endblock %}{% block contenido %}
-<p class="etiqueta">Bruto FC · Este dispositivo</p><h1>Mi app<span>.</span></h1>
+{% include "franja.html" with titulo="Mi app" etiqueta="Bruto FC · Este dispositivo" imagen="granate-detalle" only %}
 <div class="dupla"><section class="bloque"><h2>Instalar Bruto FC</h2>
 <p id="instalacion">En iPhone, abre la página con Safari, toca Compartir y elige «Agregar a inicio». En Android, abre el menú de Chrome y elige «Instalar aplicación» o «Añadir a pantalla de inicio».</p>
 <button id="instalar" hidden>Instalar Bruto FC</button></section>

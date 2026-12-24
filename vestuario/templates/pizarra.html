@@ -3,12 +3,9 @@
 {% block contenido %}
 <section class="pizarra">
   <a class="enlace" href="{% url 'plantel' %}">← Plantel</a>
-  <h1>Mi siete<span>.</span></h1>
+  {% include "franja.html" with titulo="Mi siete" etiqueta="Pizarra de fútbol 7" imagen="rapido/35" only %}
   <p>Elige una formación o pulsa «Crear la mía» para mover las poleras libremente.</p>
   <form class="tactica" data-planes="{{ user.pk }}">
-    <label>Mis alineaciones
-      <select id="planes"><option>Plan A</option><option>Plan B</option><option>Plan C</option></select>
-    </label>
     {% include "campo.html" %}
     <p role="status" class="muted"></p>
   </form>

@@ -1,0 +1,26 @@
+<div class="atajos">
+  <a class="atajo rendimiento" href="{% url 'estadisticas' %}">
+    <img src="/assets/rapido/30.webp" alt="">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v17h18M7 17v-4m6 4V9m6 8V4"/></svg>
+    <h2>Estadísticas avanzadas</h2><span>Ver equipo</span>
+  </a>
+  {% if not user.is_staff %}
+  <a class="atajo medallas" href="{% url 'ficha' user.pk %}#logros">
+    <img src="/assets/jornada-2/mini/390.webp" alt="">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10 3 2h6l4 6m3 2 5-8h-6l-3 5"/><circle cx="12" cy="15" r="7"/><path d="m12 12 1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L9 14.3l2-.3Z"/></svg>
+    <h2>Mis logros</h2><span>Ver progreso</span>
+  </a>
+  {% endif %}
+  <a class="atajo clasificacion" href="{% url 'camino' %}">
+    <img src="/assets/jornada-2/mini/449.webp" alt="">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5a6 6 0 0 1-12 0ZM6 5H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5m-5 2v6m-4 1h8"/></svg>
+    <h2>Camino a la clasificación</h2><span>Top 32</span>
+  </a>
+  {% if user.is_staff %}
+  <a class="atajo" href="{% url 'fantasy' %}">
+    <img src="/assets/debut/mini/32.webp" alt="">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 2 6l2 5 3-1v11h10V10l3 1 2-5-6-3a4 4 0 0 1-8 0Z"/></svg>
+    <h2>Bruto Fantasy</h2><span>Ver liga</span>
+  </a>
+  {% endif %}
+</div>

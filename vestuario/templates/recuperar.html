@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block contenido %}
-<h1>Recuperar acceso</h1>
+{% include "franja.html" with titulo="Recuperar acceso" etiqueta="Administración" imagen="negra-detalle" only %}
 <section class="bloque"><p>Comparte este enlace únicamente con <b>{{ destino.nombre }} · @{{ destino.username }}</b>. Vence en 30 minutos y deja de funcionar al cambiar la contraseña.</p>
 <label>Enlace privado<input readonly value="{{ enlace }}" data-seleccionar></label></section>
 <a class="enlace" href="{% url 'gestion' %}">Volver a gestión</a>{% endblock %}

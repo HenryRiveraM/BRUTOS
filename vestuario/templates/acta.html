@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}Gestionar jornada{% endblock %}{% block contenido %}
-<a class="enlace" href="{% url 'gestion' %}">← Panel del club</a><h1>vs. {{ p.rival }}<span>.</span></h1><p>{{ p.inicio|date:"d M Y · H:i" }} · {{ p.cancha }} · Fútbol {{ p.formato }}</p>
+<a class="enlace" href="{% url 'gestion' %}">← Panel del club</a><div class="franja"><div><p class="etiqueta"><i class="rayas"></i>Gestionar jornada</p><h1>vs. {{ p.rival }}<span>.</span></h1><p>{{ p.inicio|date:"d M Y · H:i" }} · {{ p.cancha }} · Fútbol {{ p.formato }}</p></div><img class="fondo-franja" src="/assets/rapido/35.webp" alt=""></div>
 {% include "arte.html" %}
 {% include "reales.html" %}
 
@@ -33,7 +33,7 @@
   <div id="panel-equipo">{% include "respuestas.html" %}</div>
 </section>
 <script defer src="/assets/respuestas.js"></script>
-<div class="dupla"><section class="bloque"><h2>Acta del partido</h2><form method="post" class="formulario">{% csrf_token %}<input type="hidden" name="accion" value="acta">
+<section class="bloque"><h2>Acta del partido</h2><form method="post" class="formulario">{% csrf_token %}<input type="hidden" name="accion" value="acta">
 <div class="dos"><label>Goles Bruto FC<input type="number" name="goles" min="0" max="99" required value="{{ p.goles|default_if_none:'' }}"></label><label>Goles rival<input type="number" name="recibidos" min="0" max="99" required value="{{ p.recibidos|default_if_none:'' }}"></label></div>
 <input type="hidden" name="registro_jornada" value="1">
 <label class="check"><input type="checkbox" name="walkover" {% if walkover %}checked{% endif %}> Resultado por walkover</label>
@@ -41,7 +41,10 @@
 <p>Ingresa solo las de esta fecha. Se suman al publicar el acta.</p>
 <div class="dos">{% for d,n,v in chelas %}<label>{{ n }} · #{{ d }}<input type="number" name="chelas_{{ d }}" min="0" max="99" required value="{{ v }}"></label>{% endfor %}</div>
 </details>
-{% for j, fila in filas %}<fieldset><legend>{{ j.nombre }}{% if fila.asiste == True %} · confirmó{% elif fila.asiste == False %} · ausente{% endif %}</legend><label class="check"><input type="checkbox" name="jugo_{{ j.pk }}" {% if fila.jugo %}checked{% endif %}>Jugó</label><div class="dos"><label>Goles<input type="number" name="g_{{ j.pk }}" min="0" max="99" value="{{ fila.goles|default:0 }}"></label><label>Asistencias<input type="number" name="a_{{ j.pk }}" min="0" max="99" value="{{ fila.asistencias|default:0 }}"></label></div></fieldset>{% endfor %}{% if extras %}{% include "incidencias.html" %}{% endif %}<button>Guardar acta</button></form></section>
-<div>
-{% if not p.publicado %}<section class="bloque"><h2>Publicar resultado</h2><p>{{ p.votos.count }} votaciones recibidas. Publicar cierra los formularios y actualiza las fichas y el ranking.</p><form method="post">{% csrf_token %}<button name="accion" value="publicar">Publicar jornada</button></form></section>{% endif %}</div></div>{% if fotos %}<section class="bloque"><h2>Moderar álbum</h2><div class="album">{% for foto in fotos %}<div><a href="{% url 'foto' foto.pk %}"><img src="{% url 'foto' foto.pk %}" alt="Foto {{ forloop.counter }}" loading="lazy"></a><form method="post" action="{% url 'accion' p.pk 'borrar-foto' %}">{% csrf_token %}<button name="foto_id" value="{{ foto.pk }}">Quitar foto</button></form></div>{% endfor %}</div></section>{% endif %}<a class="enlace" href="{% url 'eliminar_jornada' p.pk %}">Eliminar jornada…</a>
+<div class="jugadores-acta">
+{% for j, fila in filas %}<fieldset><legend>{{ j.nombre }}{% if fila.asiste == True %} · confirmó{% elif fila.asiste == False %} · ausente{% endif %}</legend><label class="check"><input type="checkbox" name="jugo_{{ j.pk }}" {% if fila.jugo %}checked{% endif %}>Jugó</label><div class="dos"><label>Goles<input type="number" name="g_{{ j.pk }}" min="0" max="99" value="{{ fila.goles|default:0 }}"></label><label>Asistencias<input type="number" name="a_{{ j.pk }}" min="0" max="99" value="{{ fila.asistencias|default:0 }}"></label></div></fieldset>{% endfor %}
+</div>
+{% if extras %}{% include "incidencias.html" %}{% endif %}<button>Guardar acta</button></form></section>
+{% if not p.publicado %}<section class="bloque"><h2>Publicar resultado</h2><p>{{ p.votos.count }} votaciones recibidas. Publicar cierra los formularios y actualiza las fichas y el ranking.</p><form method="post">{% csrf_token %}<button name="accion" value="publicar">Publicar jornada</button></form></section>{% endif %}
+{% if fotos %}<section class="bloque"><h2>Moderar álbum</h2><div class="album">{% for foto in fotos %}<div><a href="{% url 'foto' foto.pk %}"><img src="{% url 'foto' foto.pk %}" alt="Foto {{ forloop.counter }}" loading="lazy"></a><form method="post" action="{% url 'accion' p.pk 'borrar-foto' %}">{% csrf_token %}<button name="foto_id" value="{{ foto.pk }}">Quitar foto</button></form></div>{% endfor %}</div></section>{% endif %}<a class="enlace" href="{% url 'eliminar_jornada' p.pk %}">Eliminar jornada…</a>
 {% endblock %}

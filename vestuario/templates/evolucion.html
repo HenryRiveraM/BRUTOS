@@ -1,0 +1,17 @@
+<section class="bloque">
+  <h2>Evolución de notas</h2>
+  {% if notas %}
+  <div class="tendencia" tabindex="0" aria-label="Notas de la más antigua a la más reciente">
+    {% for fila in notas %}
+    <a href="{% url 'jornada' fila.partido.pk %}" title="{{ fila.partido.rival }}">
+      <b>{{ fila.nota|floatformat:1|default:"—" }}</b>
+      <i data-nota="{{ fila.nota|stringformat:'f'|default:'0' }}"></i>
+      <small>{{ fila.partido.inicio|date:"d M" }}</small>
+    </a>
+    {% endfor %}
+  </div>
+  <p>Se necesitan tres votos para mostrar la nota de una jornada.</p>
+  {% else %}<p>Las notas aparecerán al publicar la primera participación.</p>{% endif %}
+  <p><b>{{ promedio|floatformat:2|default:"—" }}</b> goles por partido · {{ jugados }} en cancha, sin walkovers.</p>
+  <a class="enlace" href="{% url 'estadisticas' %}">Estadísticas del equipo →</a>
+</section>

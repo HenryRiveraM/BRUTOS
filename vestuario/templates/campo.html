@@ -1,4 +1,9 @@
+<div class="tablero-equipo">
+<div class="ajustes-equipo">
 {% if practica %}
+    <label>Mis alineaciones
+      <select id="planes"><option>Plan A</option><option>Plan B</option><option>Plan C</option></select>
+    </label>
 <button type="button" id="modo-libre" hidden>Crear la mía</button>
 <div id="ayuda-libre" hidden>
   <p><b>Formación libre</b> · Arrastra las poleras con el dedo o el mouse. También puedes usar las flechas del teclado. Toca el nombre para cambiar de jugador.</p>
@@ -21,6 +26,7 @@
   <p>Al aplicar se mantienen los jugadores. {% if practica %}El plan se guarda en este navegador. Cambia de plan para probar otra variante.{% elif fantasy %}Confirma tu equipo al final del formulario.{% else %}Guarda la alineación al final del formulario.{% endif %}</p>
 </details>
 {% if practica %}</div>{% endif %}
+</div>
 <div class="cancha"><i class="area norte"></i><i class="area sur"></i>{% for titular in puestos %}<div class="puesto"><span class="leyenda-puesto">Puesto {{ forloop.counter }}</span><select aria-label="Puesto {{ forloop.counter }}" name="puestos" required><option value="">Elegir</option>{% for j in jugadores %}<option data-polera="{{ j.polera }}" value="{{ j.pk }}" {% if j.pk == titular %}selected{% endif %}>{{ j.nombre }}{% if fantasy %} · {{ j.coste }} M{% endif %}</option>{% endfor %}</select></div>{% endfor %}</div>
 {% if puestos|length == 7 %}
 <section class="banca" hidden>
@@ -31,3 +37,4 @@
 {% endif %}
 {% if fantasy %}<input type="hidden" name="capitan" value="">{% else %}<label>Capitán<select name="capitan" {% if not oficial %}required{% endif %}><option value="">{% if oficial %}Sin especificar{% else %}Elige un titular{% endif %}</option>{% for j in jugadores %}<option value="{{ j.pk }}" {% if equipo.capitan_id == j.pk or equipo.dorsal_capitan == j.pk %}selected{% endif %}>{{ j.nombre }}</option>{% endfor %}</select></label>
 {% endif %}
+</div>

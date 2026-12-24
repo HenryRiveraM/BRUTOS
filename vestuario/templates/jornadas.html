@@ -1,2 +1,18 @@
-{% extends "base.html" %}{% block title %}Jornadas{% endblock %}{% block contenido %}<p class="etiqueta"><i class="rayas"></i>Calendario del club</p><h1>Jornadas<span>.</span></h1>
-{% for p in partidos %}<a class="partido" href="{% url 'jornada' p.pk %}"><div class="fecha"><b>{{ p.inicio|date:"d" }}</b>{{ p.inicio|date:"M" }}</div><div><h3>Bruto FC vs. {{ p.rival }}</h3><p>{{ p.cancha }} · {{ p.inicio|date:"H:i" }}</p></div><strong>{% if p.publicado %}{{ p.goles }} – {{ p.recibidos }}{% else %}→{% endif %}</strong></a>{% empty %}<p>Todavía no hay partidos programados.</p>{% endfor %}{% endblock %}
+{% extends "base.html" %}
+{% block title %}Jornadas{% endblock %}
+{% block contenido %}
+{% include "franja.html" with titulo="Jornadas" etiqueta="Calendario del club" imagen="rapido/35" only %}
+<div class="calendario">
+  {% for p in partidos %}
+  <a class="partido bloque" href="{% url 'jornada' p.pk %}">
+    <div class="fecha"><b>{{ p.inicio|date:"d" }}</b>{{ p.inicio|date:"M" }}</div>
+    <div>
+      <small>{% if p.publicado %}Resultado final{% else %}Ver jornada{% endif %}</small>
+      <h3>Bruto FC vs. {{ p.rival }}</h3>
+      <p>{{ p.cancha }} · {{ p.inicio|date:"H:i" }}</p>
+    </div>
+    <strong>{% if p.publicado %}{{ p.goles }} – {{ p.recibidos }}{% else %}→{% endif %}</strong>
+  </a>
+  {% empty %}<p class="bloque">Todavía no hay partidos programados.</p>{% endfor %}
+</div>
+{% endblock %}
