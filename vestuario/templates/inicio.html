@@ -1,9 +1,73 @@
-{% extends "base.html" %}{% block contenido %}
-<section class="cabecera"><div>{% if dorsal != None %}<span class="dorsal-saludo" aria-hidden="true">{{ dorsal }}</span>{% endif %}<p class="etiqueta"><i class="rayas"></i>Vestuario de Bruto FC</p><h1>Hola, {{ user.nombre }}<span>.</span></h1><a href="{% url 'ficha' user.pk %}">Ver mi ficha ↗</a></div><img src="/assets/granate-detalle.webp" alt=""></section>
-<div class="numeros"><div><strong>{{ ficha.historial|length }}</strong>Partidos</div><div><strong>{{ ficha.puntos }}</strong>Puntos</div><div><strong>{{ ficha.media|floatformat:1|default:"—" }}</strong>Nota media</div><div><strong>{{ ficha.premios }}</strong>Bruto del Día</div></div>
-<a class="bloque fila" href="{% url 'estadisticas' %}"><b>Estadísticas avanzadas</b><span>Equipo →</span></a>
-<a class="bloque fila" href="{% url 'ficha' user.pk %}#logros"><b>Mis logros</b><span>Ver progreso →</span></a>
-<a class="bloque fila" href="{% url 'camino' %}"><b>Camino a la clasificación</b><span>Top 32 →</span></a>
-<div class="dupla"><section class="bloque"><h2>Jornada activa</h2>{% if siguiente %}<h3>Bruto FC vs. {{ siguiente.rival }}</h3><p>{{ siguiente.inicio|date:"d M · H:i" }} · {{ siguiente.cancha }}</p><a class="bot" href="{% url 'jornada' siguiente.pk %}">Ver jornada →</a>{% else %}<p>Cuando el administrador cree un partido, aparecerá aquí.</p>{% endif %}
-{% for v in abiertas %}<a class="fila" href="{% url 'jornada' v.partido_id %}#{{ v.tipo }}">{% if v.tipo == "voto" %}Calificar la jornada{% else %}{{ v.get_tipo_display }}{% endif %} · {{ v.partido.rival }} ↗</a>{% endfor %}</section>
-<section class="bloque"><h2>Bruto del Día</h2>{% if ganadores %}{% for j in ganadores %}<a class="fila" href="{% url 'ficha' j.pk %}">{{ j.nombre }} ↗</a>{% endfor %}<p>Contra {{ ultima.rival }} · {{ ultima.inicio|date:"d M" }}</p>{% else %}<p>El vestuario elige a su compañero del partido. El premio aparecerá al publicar la jornada con votos.</p>{% endif %}</section></div>{% endblock %}
+{% extends "base.html" %}
+{% block estilos_pagina %}<link rel="stylesheet" href="/assets/inicio.css?v=1">{% endblock %}
+{% block clase_pagina %} inicio-equipo{% endblock %}
+{% block contenido %}
+<section class="cabecera">
+  <div>
+    {% if dorsal != None %}<span class="dorsal-saludo" aria-hidden="true">{{ dorsal }}</span>{% endif %}
+    <p class="etiqueta"><i class="rayas"></i>Vestuario de Bruto FC</p>
+    <h1>Hola, {{ user.nombre }}<span>.</span></h1>
+    <a href="{% url 'ficha' user.pk %}">Ver mi ficha ↗</a>
+  </div>
+  <img src="/assets/granate-detalle.webp" alt="" fetchpriority="high">
+</section>
+
+<div class="numeros">
+  <div><strong>{{ ficha.historial|length }}</strong>Partidos</div>
+  <div><strong>{{ ficha.puntos }}</strong>Puntos</div>
+  <div><strong>{{ ficha.media|floatformat:1|default:"—" }}</strong>Nota media</div>
+  <div><strong>{{ ficha.premios }}</strong>Bruto del Día</div>
+</div>
+
+<div class="atajos">
+  <a class="atajo rendimiento" href="{% url 'estadisticas' %}">
+    <img src="/assets/rapido/30.webp" alt="">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v17h18M7 17v-4m6 4V9m6 8V4"/></svg>
+    <h2>Estadísticas avanzadas</h2><span>Ver equipo</span>
+  </a>
+  <a class="atajo medallas" href="{% url 'ficha' user.pk %}#logros">
+    <img src="/assets/jornada-2/mini/390.webp" alt="">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10 3 2h6l4 6m3 2 5-8h-6l-3 5"/><circle cx="12" cy="15" r="7"/><path d="m12 12 1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L9 14.3l2-.3Z"/></svg>
+    <h2>Mis logros</h2><span>Ver progreso</span>
+  </a>
+  <a class="atajo clasificacion" href="{% url 'camino' %}">
+    <img src="/assets/jornada-2/mini/449.webp" alt="">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5a6 6 0 0 1-12 0ZM6 5H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5m-5 2v6m-4 1h8"/></svg>
+    <h2>Camino a la clasificación</h2><span>Top 32</span>
+  </a>
+</div>
+
+<div class="actualidad">
+  <section class="bloque">
+    <h2>Jornada activa</h2>
+    {% if siguiente %}
+      <div class="proximo">
+        <div>
+          <h3>Bruto FC vs. {{ siguiente.rival }}</h3>
+          <p>{{ siguiente.inicio|date:"d M · H:i" }} · {{ siguiente.cancha }}</p>
+        </div>
+        <a class="bot" href="{% url 'jornada' siguiente.pk %}">Ver jornada →</a>
+      </div>
+    {% else %}
+      <p>Cuando el administrador cree un partido, aparecerá aquí.</p>
+    {% endif %}
+    {% for v in abiertas %}
+      <a class="fila" href="{% url 'jornada' v.partido_id %}#{{ v.tipo }}">{% if v.tipo == "voto" %}Calificar la jornada{% else %}{{ v.get_tipo_display }}{% endif %} · {{ v.partido.rival }} ↗</a>
+    {% endfor %}
+  </section>
+  <section class="bloque">
+    <h2>Bruto del Día</h2>
+    {% if ganadores %}
+      {% for j in ganadores %}
+        <a class="destacado" href="{% url 'ficha' j.pk %}">
+          <img src="{% url 'retrato' j.pk %}" width="64" height="64" loading="lazy" alt="">
+          <b>{{ j.nombre }} ↗</b>
+        </a>
+      {% endfor %}
+      <p>Contra {{ ultima.rival }} · {{ ultima.inicio|date:"d M" }}</p>
+    {% else %}
+      <p>El vestuario elige a su compañero del partido. El premio aparecerá al publicar la jornada con votos.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
