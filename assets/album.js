@@ -16,6 +16,17 @@ const seriesJ2 = {
   ]]
 };
 
+const sizesJ2 = {"389": [640, 854], "390": [640, 936], "399": [600, 800], "405": [600, 800], "411": [600, 800], "426": [600, 800], "440": [600, 800], "449": [600, 800], "453": [600, 800], "454": [600, 800], "463": [600, 800], "464": [600, 800], "6-pts": [640, 800], "convocados-v": [640, 1141], "convocados": [640, 800], "final-del-partido": [640, 800], "match-day-v3-vertical": [640, 1141], "match-day-v3": [640, 800], "mvp": [640, 800], "nuevo-fichaje-v": [640, 1141], "nuevo-fichaje": [640, 800]};
+
+// Limita la precarga a las fotos cercanas, también dentro del carrusel horizontal.
+const cercanas = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) continue;
+    cercanas.unobserve(target);
+    target.src = target.dataset.src;
+  }
+}, { rootMargin: '400px 300px', scrollMargin: '0px 300px' }) : null;
+
 for (const gallery of document.querySelectorAll('.galeria-debut')) {
   const serie = seriesJ2[gallery.dataset.serie];
   const photos = serie ? serie[1] : [
@@ -33,8 +44,17 @@ for (const gallery of document.querySelectorAll('.galeria-debut')) {
     const thumbnail = new Image();
     thumbnail.loading = 'lazy';
     thumbnail.alt = alt;
-    if (!serie) [thumbnail.width, thumbnail.height] = sizes[file];
-    thumbnail.src = serie ? '/assets/jornada-2/mini/' + file + '.webp' : link.href;
+    [thumbnail.width, thumbnail.height] = (serie ? sizesJ2 : sizes)[file];
+    thumbnail.style.aspectRatio = thumbnail.width + " / " + thumbnail.height;
+    thumbnail.decoding = 'async';
+    const movil = matchMedia('(max-width: 600px)').matches;
+    const ruta = serie
+      ? (movil ? 'rapido/j2/' : 'jornada-2/mini/') + file
+      : file === 'equipo' ? 'rapido/equipo-720'
+      : [15, 30, 35].includes(file) ? 'rapido/' + file : 'debut/mini/' + file;
+    thumbnail.dataset.src = '/assets/' + ruta + '.webp';
+    if (cercanas) cercanas.observe(thumbnail);
+    else thumbnail.src = thumbnail.dataset.src;
     link.append(thumbnail);
     gallery.append(link);
   }
@@ -82,8 +102,19 @@ for (const album of document.querySelectorAll('[data-album]')) {
   let current = 0;
   function show(index) {
     current = (index + links.length) % links.length;
-    image.src = links[current].href;
-    image.alt = links[current].querySelector('img').alt;
+    const enlace = links[current];
+    const mini = enlace.querySelector('img');
+    image.alt = mini.alt;
+    if (mini.complete && mini.naturalWidth && mini.currentSrc !== enlace.href) {
+      image.src = mini.currentSrc;
+      const completa = new Image();
+      completa.onload = () => {
+        if (links[current] === enlace && dialog.open) image.src = completa.src;
+      };
+      completa.src = enlace.href;
+    } else {
+      image.src = enlace.href;
+    }
     dialog.querySelector('span').textContent = (current + 1) + ' / ' + links.length;
   }
   links.forEach((link, index) => link.addEventListener('click', event => {

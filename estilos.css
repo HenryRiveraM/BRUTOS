@@ -116,7 +116,7 @@ body:has(.visor[open]) { overflow: hidden; }
 .visor div { display:flex; justify-content:center; align-items:center; gap:16px; padding:6px; }
 .visor button { padding:0; border:1px solid #fff6; border-radius:50%; width:44px; height:44px; font-size:24px; background:#222; color:white; cursor:pointer; }
 .visor button:hover { background:var(--granate); }
-.foto-portada > img[src$="equipo.webp"] { object-fit:contain; object-position:center; background:#191919; }
+.foto-portada > img[srcset] { object-fit:contain; object-position:center; background:#191919; }
 .debut { background:#ebe3d7; display:grid; grid-template-columns:1fr 1fr; gap:0 5%; }
 .debut .rotulo { align-self:end; }
 .debut .relato { display:block; }

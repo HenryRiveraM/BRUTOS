@@ -142,7 +142,7 @@ details p { margin: 10px 0; }
   aspect-ratio: 256 / 304;
   max-width: 205px;
   margin: 0 auto 16px;
-  background: url('/assets/poleras.png') no-repeat;
+  background: url('/assets/rapido/poleras.webp') no-repeat;
   background-size: 421.875% auto;
   background-position: calc((var(--x) - 128) * 100% / 824) calc((var(--y) - 152) * 100% / 1046);
 }
@@ -217,7 +217,7 @@ details p { margin: 10px 0; }
 .espalda:is([data-polera="4"],[data-polera="5"],[data-polera="6"],[data-polera="7"]) { --y: 672; }
 .espalda:is([data-polera="8"],[data-polera="9"],[data-polera="10"],[data-polera="11"]) { --y: 982; }
 .espalda[data-polera="12"] {
-  background: url('/assets/maceda-21.png') center bottom / 100% auto no-repeat;
+  background: url('/assets/rapido/maceda.webp') center bottom / 100% auto no-repeat;
   clip-path: polygon(39% 1.5%,61% 1.5%,80% 8%,88% 13%,99% 39%,80% 45%,80% 94%,78% 96%,22% 96%,20% 94%,20% 45%,1% 39%,12% 13%,20% 8%);
 }
 .suplentes:has(> :nth-child(6):last-child) { grid-template-columns: repeat(6,minmax(0,1fr)); }
@@ -300,7 +300,7 @@ details p { margin: 10px 0; }
 .libre .puesto.moviendo { z-index:2; filter:drop-shadow(0 4px 6px #082b23); }
 .vest .mover[hidden], .vest #modo-libre[hidden] { display:none; }
 .espalda[data-polera="13"] {
-  background: url('/assets/junior-5.jpg') center / 100% 100% no-repeat;
+  background: url('/assets/rapido/junior.webp') center / 100% 100% no-repeat;
   clip-path: polygon(39% 4%,61% 4%,63% 6.8%,78% 12%,85% 16%,88% 20%,98% 42%,81.5% 47%,79% 33%,79% 94%,77% 95.5%,23% 95.5%,21% 94%,21% 33%,18.5% 47%,2% 42%,12% 20%,15% 16%,22% 12%,37% 6.8%);
 }
 

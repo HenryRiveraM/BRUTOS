@@ -5,12 +5,19 @@ const camisetas = [
 ];
 const controles = document.querySelector('.controles');
 const detalle = document.querySelector('#detalle');
+const portada = { src: detalle.getAttribute('src'), srcset: detalle.srcset };
 let actual = 0;
 
 function cambiarCamiseta(paso) {
   actual = (actual + paso + camisetas.length) % camisetas.length;
   const camiseta = camisetas[actual];
-  detalle.src = 'assets/' + camiseta.archivo + (actual ? '-detalle.webp' : '.webp');
+  if (actual) {
+    detalle.removeAttribute('srcset');
+    detalle.src = 'assets/' + camiseta.archivo + '-detalle.webp';
+  } else {
+    detalle.srcset = portada.srcset;
+    detalle.src = portada.src;
+  }
   detalle.alt = !actual ? 'Los nueve Brutos del debut en la Canchita Negra' : 'Escudo BFC bordado sobre las rayas finas de la camiseta ' + camiseta.color;
   document.querySelector('#contador').textContent = '0' + (actual + 1) + ' / 03';
   document.querySelector('#color').textContent = actual ? 'Camiseta ' + camiseta.color : camiseta.color;
