@@ -4,17 +4,81 @@ footer .tema { color:inherit; background:transparent; border:1px solid #998c81; 
 #push, #instalar, .bloque .tema, #push p { margin-block:14px; }
 .vest header { flex-wrap:wrap; }
 .vest .acciones { gap:10px; }
-.noche { color-scheme:dark; --borde:#55474a; --acento:#ffa9be; }
-.noche body { background:#141214; color:#faf2e7; }
-.noche :is(.debut,.camisetas,.acceso-grid,.numeros>div,.bloque,.vest details,.polera,.boleta,.tarjeta-voto,#proyeccion,.esquemas button:not([aria-pressed=true])) { background-color:#252124; }
-.noche :is(.rotulo,h2 span,.enlace,.fila,.numeros strong,.polera strong,.polera h2 span,.vest h1 span,.vest .texto,.borrador,.esquemas button:not([aria-pressed=true]),.cab-album button:not(:hover)) { color:var(--acento); }
-.noche .vest :is(.secundario, .muted, small,.helptext,.control-formulario p,.identidad-voto p,.cierre-voto p) { color:#dfd2cc; }
-.noche .vest :is(input:not([type=checkbox]):not([type=hidden]),select,textarea) { color:#fffaf2; background:#181518; border-color:#88787d; }
-.noche .vest .mvp-voto:has(:checked) { background:#651d33; color:#fffaf2; }
-.noche .tendencia i { background:#e789a6; }
-.noche .vest :is(.premio,.marcador,.cabecera,.insignia.ganada) { background:#661c33; color:#fffaf2; }
-.noche .vest .aviso { color:#221821; }
 .vest .arte { margin-block:18px; }
 .arte img { display:block; width:min(100%,340px); margin:16px auto; }
 .arte .acciones { justify-content:center; }
 .arte summary { cursor:pointer; }
+/* Tema del club */
+.noche {
+  color-scheme:dark;
+  --fondo:#101013;
+  --panel:#1b1b20;
+  --elevado:#24242b;
+  --borde:#393940;
+  --suave:#c2bfc6;
+  --acento:#ff9cb4;
+  --oro:#ebc796;
+  --vino:linear-gradient(115deg,#421327,#751f3d 75%,#59162e);
+}
+.noche body { color:#faf6ef; background:var(--fondo); }
+.noche :is(header,footer,.pie-foto,.controles) { background:#0c0c0f; }
+.noche header { border-bottom:1px solid var(--borde); }
+.noche footer { border-top:1px solid var(--borde); }
+.noche .skip { color:var(--tinta); }
+.noche .banda { background:var(--panel); box-shadow:inset 0 -1px var(--borde); }
+.noche nav a { color:var(--suave); }
+.noche nav a:is(:hover,[aria-current]) { color:white; text-decoration-color:var(--acento); text-decoration-thickness:2px; }
+.noche .banda a[aria-current] { text-decoration:none; box-shadow:inset 0 -3px var(--acento); }
+.noche :is(.portada,.vest .cabecera,.vest .marcador,.vest .premio,.ruta div:first-child) { background:var(--vino); color:var(--crema); }
+.noche :is(.debut,.camisetas) { background:#17171b; }
+.noche #debut { background:var(--fondo); border-block:1px solid var(--borde); }
+.noche .prosa { color:var(--suave); }
+.noche .prosa b { color:var(--crema); }
+.noche :is(.rotulo,h2 span,.enlace,.prosa a,.polera h2 span,.vest h1 span,.vest .texto,.crear-esquema .borrador,.fantasy-nav a) { color:var(--acento); }
+.noche .vest :is(.cabecera,.marcador) h1 span { color:var(--oro); }
+.noche .cab-album button { color:var(--crema); border-color:#766873; }
+.noche .cab-album button:enabled:hover { background:#973251; }
+.noche :is(.postales img,.galeria-debut img,.con-foto,.foto-ficha) { border-radius:6px; }
+
+/* Vestuario */
+.noche .vest :is(.acceso-grid,.bloque,details,.polera,.boleta,.banca,.numeros,.ruta) {
+  background-color:var(--panel);
+  border-radius:10px;
+  box-shadow:0 6px 18px #0002,inset 0 1px #ffffff06;
+}
+.noche .vest :is(.numeros,.ruta) { background:var(--borde); overflow:hidden; }
+.noche :is(.numeros>div,.ruta div,.fantasy .saldo,.tarjeta-voto),.noche #proyeccion { background:var(--elevado); }
+.noche .numeros>div { color:var(--suave); }
+.noche :is(.numeros strong,.polera strong,.fantasy .saldo strong) { color:var(--oro); font-variant-numeric:tabular-nums; }
+.noche .vest :is(.fila,.partido) { color:#f7f3ee; }
+.noche .vest :is(.muted,small,.helptext,.control-formulario p,.identidad-voto p,.cierre-voto p) { color:var(--suave); }
+.noche .vest :is(.premio,.marcador,.ruta div:first-child) small { color:#f8e6dc; }
+.noche .vest .premio { background:var(--vino); border-color:#923c56; }
+.noche .vest .insignia.ganada { background:linear-gradient(130deg,#382b20,#211e1e); border-color:#94714a; color:var(--oro); }
+.noche .vest .insignia.ganada small { color:#eee0ce; }
+.noche .fecha { background:#923451; }
+.noche .tendencia i { background:var(--acento); }
+.noche :is(.tarjeta-voto,#proyeccion) { border-color:var(--acento); }
+.noche .vest :is(a.bloque,.polera):is(:hover,:focus-within) { border-color:#ab657c; }
+.noche .vest a:is(.fila,.partido):hover { color:var(--acento); }
+.noche .vest .lider::after { color:#20170b; }
+.noche .vest .cancha:not(.siete .cancha) { background-color:#153e34; border-color:#497463; }
+
+/* Controles y estados */
+.noche .vest :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden]),select,textarea) {
+  color:#faf6ef; background:#121216; border-color:#74717b; border-radius:6px;
+}
+.noche .vest ::placeholder { color:#aaa6b1; }
+.noche .vest :is(input,progress,meter) { accent-color:var(--acento); }
+.noche .vest :is(.check input,.tarjeta-voto input.escala-voto,.mvp-voto input[type=radio],.avance-votos progress) { accent-color:var(--acento); }
+.noche .vest :is(.bot,button:not([class]),button[type=submit]) { --granate:#a22c50; border-radius:6px; }
+.noche :is(.vest .secundario,.vest .salir,footer .tema,nav .acceso,.vest .esquemas button) {
+  background:var(--elevado); color:#f5ede7; border:1px solid #70636e; border-radius:6px;
+}
+.noche .vest :is(.esquemas button[aria-pressed=true],.suplentes button[aria-pressed=true],.mvp-voto:has(:checked)) {
+  background:#63213a; color:white; border-color:var(--acento);
+}
+.noche .vest .control-formulario button:disabled { background:#343239; color:#bab6c0; }
+.noche .vest :is(.errorlist,.aviso) { color:#ffccd7; background:#3b1c29; border-left:3px solid var(--acento); }
+.noche .vest .aviso.success { color:#bbf3d4; background:#163229; border-color:#68d6a0; }
+.noche :focus-visible { outline:3px solid var(--oro); outline-offset:3px; }

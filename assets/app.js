@@ -20,6 +20,8 @@
     const temas = document.querySelectorAll('.tema');
     function apariencia() {
       const oscuro = raiz.classList.contains('noche');
+      const barra = document.querySelector('meta[name="theme-color"]');
+      if (barra) barra.content = oscuro ? "#0c0c0f" : "#191919";
       temas.forEach(b => b.textContent = oscuro ? 'Modo claro' : 'Modo oscuro');
     }
     temas.forEach(b => b.onclick = () => {
