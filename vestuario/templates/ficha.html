@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Ficha de {{ ficha.jugador.nombre }}{% endblock %}{% block contenido %}
 <section class="franja ficha-portada"><div><div class="ficha-cab"><img src="{% url 'retrato' ficha.jugador.pk %}" alt="" width="84" height="84"><div><p class="etiqueta">{{ ficha.jugador.posicion|default:"Plantel de Bruto FC" }} {% if dorsal != None %} · Nº {{ dorsal }}{% endif %}</p><h1>{{ ficha.jugador.nombre }}<span>.</span></h1></div></div>
-{% if user.pk == ficha.jugador.pk %}<a class="editar-ficha" href="{% url 'perfil' %}">Editar mi ficha ↗</a>{% endif %}
+{% if user.pk == ficha.jugador.pk %}<a class="editar-ficha" href="{% url 'perfil' %}">Editar mi ficha</a>{% endif %}
 </div>
 {% if cancha %}<a class="foto-ficha" href="{% url 'foto_plantel' ficha.jugador.pk 'cancha' %}"><img class="accion-debut" src="{% url 'foto_plantel' ficha.jugador.pk 'cancha' %}" alt="{{ ficha.jugador.nombre }} en la cancha"></a>{% elif foto %}<a class="foto-ficha" href="/assets/debut/{{ foto }}.webp"><img class="accion-debut toma-{{ foto }}" src="/assets/debut/mini/{{ foto }}.webp" alt="{{ ficha.jugador.nombre }} en la primera jornada"></a>{% else %}<img class="fondo-franja" src="/assets/negra-detalle.webp" alt="">{% endif %}
 </section>

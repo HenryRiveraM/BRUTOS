@@ -117,21 +117,6 @@
   text-wrap: balance;
 }
 .atajo span { font-size: .94rem; font-weight: 550; }
-.atajo::after {
-  content: "↗";
-  position: absolute;
-  top: clamp(16px, 1.5vw, 28px);
-  right: clamp(16px, 1.5vw, 28px);
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  font-size: 1.25rem;
-  border-radius: 50%;
-  background: #131116a8;
-  border: 1px solid #fff8;
-}
-.atajo:is(:hover,:focus-visible)::after { background: var(--crema); color: var(--granate); }
 @media (prefers-reduced-motion: no-preference) and (hover:hover) {
   .atajo img { transition: transform .35s ease; }
   .atajo:hover img { transform: scale(1.045); }

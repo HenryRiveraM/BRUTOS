@@ -3,14 +3,14 @@
 {% block contenido %}
 {% include "franja.html" with titulo="Nuestro plantel" etiqueta="Bruto FC · Fútbol 7" imagen="rapido/equipo-1080" only %}
 <div class="resumen-plantel"><p>{{ tarjetas|length }} jugadores · {{ total }} jornada{{ total|pluralize }} publicada{{ total|pluralize }} · <b>🍺 {{ total_chelas }} chela{{ total_chelas|pluralize }}</b></p>
-<a class="bot abrir-pizarra" href="{% url 'pizarra' %}">Armar alineaciones de fútbol 7 →</a></div>
+<a class="bot abrir-pizarra" href="{% url 'pizarra' %}">Armar alineaciones de fútbol 7</a></div>
 <div class="plantel">
   {% for t in tarjetas %}
     <article class="polera">
       {% if t.retrato %}<div class="con-foto"><img class="accion-debut" loading="lazy" src="{% url 'foto_plantel' t.retrato 'retrato' %}" alt="{{ t.nombre }}">{% elif t.foto %}<div class="con-foto"><img class="accion-debut toma-{{ t.foto }}" loading="lazy" src="/assets/debut/mini/{{ t.foto }}.webp" alt="{{ t.nombre }} en el debut">{% endif %}
       <div class="espalda" data-polera="{{ t.polera }}" aria-hidden="true"></div>{% if t.retrato or t.foto %}</div>{% endif %}
       <h2><span>#{{ t.dorsal }}</span>
-        {% if t.ficha and not user.is_staff %}<a href="{% url 'ficha' t.ficha.jugador.pk %}">{{ t.nombre }}&nbsp;↗</a>{% else %}{{ t.nombre }}{% endif %}
+        {% if t.ficha and not user.is_staff %}<a href="{% url 'ficha' t.ficha.jugador.pk %}">{{ t.nombre }}</a>{% else %}{{ t.nombre }}{% endif %}
       </h2>
       <p><span>🍺 Chelas</span><b>{{ t.chelas }}</b></p>
       <p>Asistencia <b>{% if t.fechas %}{{ t.porcentaje }}% · {{ t.presentes }}/{{ t.fechas }}{% else %}—{% endif %}</b></p>

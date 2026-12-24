@@ -1,4 +1,4 @@
 {% extends "base.html" %}{% block title %}Unirse al equipo{% endblock %}{% block contenido %}
 <section class="columna"><p class="etiqueta"><i class="rayas"></i>Invitación de Bruto FC</p><h1>Crea tu cuenta<span>.</span></h1>
 {% if invitacion.administrador %}<p>Esta cuenta podrá administrar el equipo y publicar jornadas.</p>{% endif %}
-<form method="post" class="formulario">{% csrf_token %}{{ form.as_p }}<button>Entrar al equipo →</button></form></section>{% endblock %}
+<form method="post" class="formulario">{% csrf_token %}{{ form.as_p }}<button>Entrar al equipo</button></form></section>{% endblock %}

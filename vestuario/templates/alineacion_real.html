@@ -2,8 +2,8 @@
 {% block title %}Alineación vs. {{ p.rival }}{% endblock %}
 {% block contenido %}
 <section class="pizarra">
-  {% if user.is_staff %}<a class="enlace" href="{% url 'acta' p.pk %}">← Gestionar jornada</a>
-  {% else %}<a class="enlace" href="{% url 'jornada' p.pk %}">← Jornada</a>{% endif %}
+  {% if user.is_staff %}<a class="enlace" href="{% url 'acta' p.pk %}">Volver a gestionar la jornada</a>
+  {% else %}<a class="enlace" href="{% url 'jornada' p.pk %}">Volver a la jornada</a>{% endif %}
   <div class="franja franja-tactica"><div><p class="etiqueta"><i class="rayas"></i>vs. {{ p.rival }} · {{ p.inicio|date:"d M Y" }}</p>
   <h1>{{ equipo.nombre|default:"Alineación real" }}<span>.</span></h1></div><img class="fondo-franja" src="/assets/rapido/35.webp" alt=""></div>
   {% if user.is_staff %}<p>El primer puesto es el arco. Puedes cambiar jugadores tocando las poleras. El equipo verá esta alineación cuando la jornada esté publicada.</p>{% endif %}

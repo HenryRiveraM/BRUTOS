@@ -50,7 +50,7 @@
 {% for p in fechas %}<h3>Fecha {{ p.numero }} · {{ p.rival }}</h3><p>{{ p.inicio|date:"d M · H:i" }} · {% if p.publicado %}Final{% elif p == proxima %}Mercado abierto{% else %}Pendiente{% endif %}</p>
 {% if p.mio %}<p><b>Tu equipo · {{ p.mio.formacion }}</b></p><p>{{ p.nombres|slice:":7"|join:", " }} · Reservas {{ p.nombres|slice:"7:"|join:", " }}</p>{% endif %}
 {% for entrenador,total,detalle in p.resultados %}<details><summary>{{ entrenador.nombre }} · {{ total }} pts</summary>
-{% for titular,jugador,valor in detalle %}<div class="fila"><span>{{ titular }}{% if not jugador %} · Ausente{% elif jugador != titular %} → {{ jugador }}{% endif %}</span><b>{{ valor }} pts</b></div>{% endfor %}
+{% for titular,jugador,valor in detalle %}<div class="fila"><span>{{ titular }}{% if not jugador %} · Ausente{% elif jugador != titular %} · Entró {{ jugador }}{% endif %}</span><b>{{ valor }} pts</b></div>{% endfor %}
 </details>{% empty %}<p>{% if p.publicado %}Sin equipos confirmados.{% else %}Los puntos aparecerán al publicar el resultado.{% endif %}</p>{% endfor %}
 {% empty %}<p>Esperando la segunda jornada.</p>{% endfor %}</section>
 </div><section class="bloque" id="premios"><h2>Premios</h2>

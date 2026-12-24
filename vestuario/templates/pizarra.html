@@ -2,7 +2,7 @@
 {% block title %}Pizarra de fútbol 7{% endblock %}
 {% block contenido %}
 <section class="pizarra">
-  <a class="enlace" href="{% url 'plantel' %}">← Plantel</a>
+  <a class="enlace" href="{% url 'plantel' %}">Volver al plantel</a>
   {% include "franja.html" with titulo="Mi siete" etiqueta="Pizarra de fútbol 7" imagen="rapido/35" only %}
   <p>Elige una formación o pulsa «Crear la mía» para mover las poleras libremente.</p>
   <form class="tactica" data-planes="{{ user.pk }}">

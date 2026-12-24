@@ -11,7 +11,7 @@
       <h3>Bruto FC vs. {{ p.rival }}</h3>
       <p>{{ p.cancha }} · {{ p.inicio|date:"H:i" }}</p>
     </div>
-    <strong>{% if p.publicado %}{{ p.goles }} – {{ p.recibidos }}{% else %}→{% endif %}</strong>
+    {% if p.publicado %}<strong>{{ p.goles }} – {{ p.recibidos }}</strong>{% endif %}
   </a>
   {% empty %}<p class="bloque">Todavía no hay partidos programados.</p>{% endfor %}
 </div>

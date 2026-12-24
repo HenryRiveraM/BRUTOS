@@ -2,18 +2,18 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#191919"><meta name="robots" content="noindex,nofollow">
 <title>{% block title %}Vestuario{% endblock %} · Bruto FC</title>
-<link rel="icon" href="/assets/escudo-oscuro.webp"><link rel="stylesheet" href="/estilos.css"><link rel="stylesheet" href="/assets/vestuario.css?v=rapido1">
+<link rel="icon" href="/assets/escudo-oscuro.webp"><link rel="stylesheet" href="/estilos.css?v=2"><link rel="stylesheet" href="/assets/vestuario.css?v=rapido1">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/icono-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="/assets/app.css?v=noche2"><script src="/assets/app.js?v=noche2"></script>
-{% if user.is_authenticated %}<link rel="stylesheet" href="/assets/secciones.css?v=1">{% endif %}
+{% if user.is_authenticated %}<link rel="stylesheet" href="/assets/secciones.css?v=2">{% endif %}
 {% block estilos_pagina %}{% endblock %}
 </head><body class="vest{% if user.is_authenticated %} vest-amplio{% endif %}{% block clase_pagina %}{% endblock %}">
 <a class="skip" href="#principal">Saltar al contenido</a>
 <header><a class="marca" href="/"><img src="/assets/escudo-claro.webp" width="38" height="38" alt="">Bruto FC</a>
 <div class="acciones">{% if user.is_authenticated %}{% if user.is_staff %}<a href="{% url 'gestion' %}">Administrar</a><a href="{% url 'plantel' %}">Plantel</a>{% endif %}
 <a href="{% url 'app' %}">Mi app</a>
-<form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="salir">Salir</button></form>{% else %}<a href="/">Volver al club ↗</a>{% endif %}</div></header>
+<form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="salir">Salir</button></form>{% else %}<a href="/">Volver al club</a>{% endif %}</div></header>
 {% if user.is_authenticated and not user.is_staff %}<nav class="banda" aria-label="Vestuario">
 <a href="{% url 'vestuario' %}" {% if request.resolver_match.url_name == 'vestuario' %}aria-current="page"{% endif %}>Inicio</a>
 <a href="{% url 'jornadas' %}" {% if request.resolver_match.url_name == 'jornadas' or request.resolver_match.url_name == 'jornada' %}aria-current="page"{% endif %}>Jornadas</a>

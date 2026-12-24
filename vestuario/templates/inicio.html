@@ -6,7 +6,7 @@
     {% if dorsal != None %}<span class="dorsal-saludo" aria-hidden="true">{{ dorsal }}</span>{% endif %}
     <p class="etiqueta"><i class="rayas"></i>Vestuario de Bruto FC</p>
     <h1>Hola, {{ user.nombre }}<span>.</span></h1>
-    <a href="{% url 'ficha' user.pk %}">Ver mi ficha ↗</a>
+    <a href="{% url 'ficha' user.pk %}">Ver mi ficha</a>
   </div>
   <img src="/assets/granate-detalle.webp" alt="" fetchpriority="high">
 </section>
@@ -29,13 +29,13 @@
           <h3>Bruto FC vs. {{ siguiente.rival }}</h3>
           <p>{{ siguiente.inicio|date:"d M · H:i" }} · {{ siguiente.cancha }}</p>
         </div>
-        <a class="bot" href="{% url 'jornada' siguiente.pk %}">Ver jornada →</a>
+        <a class="bot" href="{% url 'jornada' siguiente.pk %}">Ver jornada</a>
       </div>
     {% else %}
       <p>Cuando el administrador cree un partido, aparecerá aquí.</p>
     {% endif %}
     {% for v in abiertas %}
-      <a class="fila" href="{% url 'jornada' v.partido_id %}#{{ v.tipo }}">{% if v.tipo == "voto" %}Calificar la jornada{% else %}{{ v.get_tipo_display }}{% endif %} · {{ v.partido.rival }} ↗</a>
+      <a class="fila" href="{% url 'jornada' v.partido_id %}#{{ v.tipo }}">{% if v.tipo == "voto" %}Calificar la jornada{% else %}{{ v.get_tipo_display }}{% endif %} · {{ v.partido.rival }}</a>
     {% endfor %}
   </section>
   <section class="bloque">
@@ -44,7 +44,7 @@
       {% for j in ganadores %}
         <a class="destacado" href="{% url 'ficha' j.pk %}">
           <img src="{% url 'retrato' j.pk %}" width="64" height="64" loading="lazy" alt="">
-          <b>{{ j.nombre }} ↗</b>
+          <b>{{ j.nombre }}</b>
         </a>
       {% endfor %}
       <p>Contra {{ ultima.rival }} · {{ ultima.inicio|date:"d M" }}</p>

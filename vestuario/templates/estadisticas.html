@@ -44,7 +44,7 @@
   <p>Por puntos de la temporada en cancha, entre jugadores con ficha y sin restricciones de posición. Los empates se ordenan por nombre.</p>
   {% for j,pts in ideales %}
     {% if forloop.counter == 8 %}<details><summary>Completar el once ideal</summary>{% endif %}
-    <div class="fila"><b>{{ forloop.counter }} · {% if user.is_staff %}{{ j.nombre }}{% else %}<a href="{% url 'ficha' j.pk %}">{{ j.nombre }} ↗</a>{% endif %}</b><span>{{ pts }} pts</span></div>
+    <div class="fila"><b>{{ forloop.counter }} · {% if user.is_staff %}{{ j.nombre }}{% else %}<a href="{% url 'ficha' j.pk %}">{{ j.nombre }}</a>{% endif %}</b><span>{{ pts }} pts</span></div>
     {% if forloop.last and forloop.counter >= 8 %}</details>{% endif %}
   {% empty %}<p>Se arma con la primera acta publicada de un partido jugado.</p>{% endfor %}
 </section>

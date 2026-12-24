@@ -15,7 +15,7 @@
     {% for f in cancha %}
       <tr{% if f.jugador.pk == user.pk %} class="mi-puesto"{% endif %}>
         <td><span>{{ forloop.counter }}</span></td>
-        <th scope="row"><a href="{% url 'ficha' f.jugador.pk %}">{{ f.jugador.nombre }} ↗</a></th>
+        <th scope="row"><a href="{% url 'ficha' f.jugador.pk %}">{{ f.jugador.nombre }}</a></th>
         <td class="detalle">{{ f.historial|length }}</td><td class="detalle">{{ f.goles }}</td>
         <td class="detalle">{{ f.asistencias }}</td><td>{{ f.media|floatformat:1|default:"—" }}</td>
         <td class="detalle">{{ f.premios }}</td><td>{{ f.puntos }}</td>

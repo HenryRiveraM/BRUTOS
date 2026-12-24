@@ -61,8 +61,8 @@ for (const gallery of document.querySelectorAll('.galeria-debut')) {
   const bar = document.createElement('div');
   bar.className = 'cab-album';
   bar.innerHTML = `<strong>${serie ? serie[0] : "En la cancha"}</strong><span class="etiqueta">${photos.length} fotos</span>
-    <button type="button" aria-label="Foto anterior">←</button>
-    <button type="button" aria-label="Foto siguiente">→</button>`;
+    <button type="button" aria-label="Foto anterior">Anterior</button>
+    <button type="button" aria-label="Foto siguiente">Siguiente</button>`;
   gallery.before(bar);
   const [back, forward] = bar.querySelectorAll('button');
   function update() {
@@ -93,8 +93,8 @@ for (const album of document.querySelectorAll('[data-album]')) {
   dialog.className = 'visor';
   dialog.setAttribute('aria-label', 'Fotos de la jornada');
   dialog.innerHTML = `<img alt=""><div>
-    <button aria-label="Anterior">←</button><span aria-live="polite"></span>
-    <button aria-label="Siguiente">→</button><button aria-label="Cerrar">×</button>
+    <button aria-label="Anterior">Anterior</button><span aria-live="polite"></span>
+    <button aria-label="Siguiente">Siguiente</button><button aria-label="Cerrar">×</button>
   </div>`;
   document.body.append(dialog);
   const [prev, next, close] = dialog.querySelectorAll('button');
