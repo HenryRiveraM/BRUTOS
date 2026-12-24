@@ -25,6 +25,7 @@
     <h2>Jornada activa</h2>
     {% if siguiente %}
       <div class="proximo">
+        {% include "afiche.html" with partido=siguiente only %}
         <div>
           <h3>Bruto FC vs. {{ siguiente.rival }}</h3>
           <p>{{ siguiente.inicio|date:"d M · H:i" }} · {{ siguiente.cancha }}</p>

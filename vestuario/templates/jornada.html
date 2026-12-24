@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Bruto FC vs. {{ p.rival }}{% endblock %}{% block contenido %}
 <a class="enlace" href="{% url 'jornadas' %}">Volver a Jornadas</a><section class="marcador franja"><div><p class="etiqueta"><i class="rayas"></i>{% if p.publicado %}Resultado final{% if walkover %} · Walkover{% endif %}{% else %}Jornada{% endif %} · Fútbol {{ p.formato }}</p><h1>Bruto FC <small>vs.</small> {{ p.rival }}<span>.</span></h1>
 {% if p.publicado %}<b class="resultado">{{ p.goles }} – {{ p.recibidos }}</b>{% endif %}<p>{{ p.inicio|date:"l d M · H:i" }} · {{ p.cancha }}</p>
-{% if user.is_staff %}<a href="{% url 'acta' p.pk %}">Administrar jornada</a>{% endif %}</div><img class="fondo-franja" src="/assets/rapido/35.webp" alt=""></section>
+{% if user.is_staff %}<a href="{% url 'acta' p.pk %}">Administrar jornada</a>{% endif %}</div>{% include "afiche.html" with partido=p only %}<img class="fondo-franja" src="/assets/rapido/35.webp" alt=""></section>
 {% include "arte.html" %}
 {% if p.publicado %}
 {% include "reales.html" %}
