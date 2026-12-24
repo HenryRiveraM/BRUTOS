@@ -1,0 +1,11 @@
+<div class="siete"><div class="cancha dibujo">
+  <i class="area norte"></i><i class="area sur"></i>
+  {% for linea in dibujo.lineas %}<div class="linea-panel">
+    {% for j in linea %}<div>
+      <b>{{ j.dorsal|default_if_none:"–" }}{% if j.capitan %} C{% endif %}</b>
+      <span>{{ j.nombre }}</span>
+      {% if j.votos %}{{ j.votos }} voto{{ j.votos|pluralize }}{% endif %}
+      {% if j.ausente %}<em>Ausente</em>{% endif %}
+    </div>{% endfor %}
+  </div>{% endfor %}
+</div></div>

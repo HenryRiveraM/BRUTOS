@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
+from .respuestas import resumen
 from .seguridad import Acceso, confirmar, ingreso_permitido
 from .models import FotoPlantel, Intento
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -504,6 +505,9 @@ def acta(request, pk):
         return redirect("acta", pk)
     p = get_object_or_404(Partido, pk=pk)
     participacion = {x.jugador_id: x for x in p.plantel.all()}
+    panel = resumen(p, jugadores, participacion)
+    if request.GET.get("respuestas") == "1":
+        return render(request, "respuestas.html", {"p": p, "panel": panel})
     ventanas = {v.tipo: v for v in p.ventanas.all()}
     formularios = []
     ahora = timezone.now()
@@ -515,7 +519,7 @@ def acta(request, pk):
         formularios.append({"tipo": tipo, "nombre": nombre, "abierta": abierta, "programada": programada,
                             "ventana": ventana, "motivo": requisito_inicio(p, tipo, ahora, participantes)})
     walkover, chelas = datos_jornada(p)
-    return render(request, "acta.html", {"p": p, "walkover": walkover,
+    return render(request, "acta.html", {"p": p, "panel": panel, "walkover": walkover,
                   "chelas": [(d, n, chelas.get(d, 0)) for d, n, _ in POLERAS], "extras": filas_acta(p, jugadores) if timezone.localdate(p.inicio) > DEBUT else [], "fecha": FechaJornada(instance=p), "formularios": formularios, "filas": [(j, participacion.get(j.pk)) for j in jugadores],
                   "fotos": p.fotos.only("id").order_by("id")})
 

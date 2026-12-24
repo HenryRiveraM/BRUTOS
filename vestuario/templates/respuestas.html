@@ -1,0 +1,27 @@
+<div data-respuestas>
+  <h3>Convocatoria</h3>
+  <div class="numeros recuento">
+  {% for titulo, lista in panel.grupos %}
+    <div><strong>{{ lista|length }}</strong><b>{{ titulo }}</b><p>{% for j in lista %}{{ j.nombre }}{% if not forloop.last %} · {% endif %}{% empty %}—{% endfor %}</p></div>
+  {% endfor %}
+  </div>
+  <div class="dupla">
+    <div><h3>Alineaciones · {{ panel.enviados|length }} enviadas</h3>
+      <p><b>Pendientes ({{ panel.pendientes|length }})</b></p>
+      <p>{% for j in panel.pendientes %}{{ j.nombre }}{% if not forloop.last %} · {% endif %}{% empty %}Nadie{% endfor %}</p>
+      {% if panel.descartadas %}<p>Propuestas que requieren actualización por cambios en el plantel o formato: {{ panel.descartadas }}.</p>{% endif %}
+      {% for j, dibujo in panel.enviados %}
+        <details id="propuesta-{{ j.pk }}"><summary>{{ j.nombre }} · {{ dibujo.esquema }}</summary>
+          {% include "dibujo.html" %}
+          <small>C indica el capitán elegido.</small>
+        </details>
+      {% empty %}<p>Aún no hay propuestas.</p>{% endfor %}
+    </div>
+    {% if panel.ideal %}<div>
+      <h3>{% if p.formato == 7 %}El siete más votado{% else %}Equipo más votado{% endif %} · {{ panel.ideal.esquema }}</h3>
+      <p><b>{% if panel.lideres|length > 1 %}Empate para capitán{% else %}Capitán más votado{% endif %}</b> · {{ panel.lideres|join:", " }} ({{ panel.votos }} voto{{ panel.votos|pluralize }})</p>
+      {% include "dibujo.html" with dibujo=panel.ideal %}
+      <small>Se cuentan por separado los votos al arco y al campo. Se usa la formación más elegida y el orden medio de los puestos. Los empates se resuelven por nombre o por orden de formación. El capitán se vota aparte. Se señalan las ausencias sin alterar los votos. La propuesta no modifica el equipo oficial.</small>
+    </div>{% endif %}
+  </div>
+</div>

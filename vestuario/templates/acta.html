@@ -27,6 +27,12 @@
 </form>
 {% endfor %}
 </div>{% endif %}</section>
+<section class="bloque respuestas">
+  <div class="acciones"><h2>Respuestas del equipo</h2><button class="secundario" type="button" id="actualizar-panel">Actualizar</button></div>
+  <small id="estado-panel" role="status"></small>
+  <div id="panel-equipo">{% include "respuestas.html" %}</div>
+</section>
+<script defer src="/assets/respuestas.js"></script>
 <div class="dupla"><section class="bloque"><h2>Acta del partido</h2><form method="post" class="formulario">{% csrf_token %}<input type="hidden" name="accion" value="acta">
 <div class="dos"><label>Goles Bruto FC<input type="number" name="goles" min="0" max="99" required value="{{ p.goles|default_if_none:'' }}"></label><label>Goles rival<input type="number" name="recibidos" min="0" max="99" required value="{{ p.recibidos|default_if_none:'' }}"></label></div>
 <input type="hidden" name="registro_jornada" value="1">
