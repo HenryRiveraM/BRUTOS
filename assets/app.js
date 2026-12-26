@@ -1,6 +1,37 @@
 (() => {
   const raiz = document.documentElement;
   try { raiz.classList.toggle('noche', localStorage.getItem('bruto.tema') === 'oscuro'); } catch {}
+  let demora, limite;
+  function ocultarCarga() {
+    clearTimeout(demora);
+    clearTimeout(limite);
+    const aviso = document.getElementById('carga-club');
+    if (aviso) aviso.hidden = true;
+  }
+  function indicarCarga() {
+    ocultarCarga();
+    demora = setTimeout(() => {
+      const aviso = document.getElementById('carga-club');
+      if (aviso) aviso.hidden = false;
+    }, 250);
+    // Una descarga o una navegación cancelada puede dejar abierta esta página.
+    limite = setTimeout(ocultarCarga, 15000);
+  }
+  if (document.readyState !== 'complete') indicarCarga();
+  window.addEventListener('pageshow', ocultarCarga);
+  window.addEventListener('pagehide', ocultarCarga);
+  window.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const enlace = e.target.closest?.('a[href]');
+    if (!enlace || enlace.hasAttribute('download') || (enlace.target && enlace.target !== '_self')) return;
+    if (enlace.origin !== location.origin || !enlace.pathname.endsWith('/')) return;
+    if (enlace.pathname === location.pathname && enlace.search === location.search) return;
+    indicarCarga();
+  });
+  window.addEventListener('submit', e => {
+    if (!e.defaultPrevented && !e.target.target && e.target.method !== 'dialog') indicarCarga();
+  });
+
   let instalador;
   window.addEventListener('beforeinstallprompt', e => {
     const boton = document.getElementById('instalar');
