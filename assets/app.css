@@ -90,30 +90,23 @@ footer .tema { color:inherit; background:transparent; border:1px solid #998c81; 
   top: calc(env(safe-area-inset-top, 0px) + 14px);
   left: 50%;
   transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 22px 8px 10px;
-  border: 1px solid #ffffff38;
-  border-radius: 40px;
-  background: linear-gradient(110deg, #751f3d, #24141b);
-  color: #fffaf2;
-  box-shadow: 0 6px 24px #0004;
-  font: 600 .93rem Geist, system-ui, sans-serif;
+  padding: 5px;
+  border-radius: 50%;
+  background: #151518;
   pointer-events: none;
 }
 #carga-club[hidden] { display: none; }
-#carga-club span { display: grid; position: relative; padding: 6px; }
-#carga-club span::after {
+#carga-club img { display: block; border-radius: 50%; }
+#carga-club::after {
   content: "";
   position: absolute;
   inset: 0;
-  border: 2px solid #ffffff35;
+  border: 1.5px solid #ffffff24;
   border-top-color: #ebc796;
   border-right-color: #ebc796;
   border-radius: 50%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #carga-club span::after { animation: giro-club .9s linear infinite; }
+  #carga-club::after { animation: giro-club .9s linear infinite; }
 }
 @keyframes giro-club { to { transform: rotate(1turn); } }
