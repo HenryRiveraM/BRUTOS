@@ -13,6 +13,15 @@ from .models import Alineacion, Foto, Invitacion, Jugador, Participacion, Partid
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
 class VestuarioTest(TestCase):
+    def test_iconos_barra(self):
+        self.client.force_login(self.jugadores[0])
+        html = self.client.get(reverse("vestuario")).content.decode()
+        barra = html.split('<nav class="banda"')[1].split("</nav>")[0]
+        enlaces = barra.split("<a ")[1:]
+        self.assertEqual(len(enlaces), 6)
+        for enlace in enlaces:
+            self.assertEqual(enlace.count("<svg "), 1)
+
     def test_directo(self):
         url = reverse("directo", args=[self.p.pk])
         estado = url + "?estado=1"

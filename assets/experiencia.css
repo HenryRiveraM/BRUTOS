@@ -15,10 +15,17 @@
 @media (max-width:760px) {
   html:has(nav.banda) { scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom)) }
   .vest:has(nav.banda) { padding-bottom:calc(68px + env(safe-area-inset-bottom)) }
-  .vest.vest-amplio nav.banda { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; position:fixed; inset:auto 0 0; padding:0 2px env(safe-area-inset-bottom); z-index:20; border-top:1px solid #ffffff25 }
-  .vest nav.banda a { display:grid; justify-items:center; align-content:center; min-height:64px; gap:5px; padding:0; font-size:clamp(.6rem,2.8vw,.78rem); text-decoration:none }
-  .vest nav.banda a[aria-current] { color:#ffd29c; box-shadow:inset 0 3px currentColor }
-  .banda svg { display:block }
+  .vest.vest-amplio nav.banda { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; position:fixed; inset:auto 0 0; padding:3px 2px calc(3px + env(safe-area-inset-bottom)); z-index:20; border-top:1px solid #ffffff18; box-shadow:0 -5px 20px #0002 }
+  .vest nav.banda a { display:grid; justify-items:center; align-content:center; position:relative; grid-template-rows:30px auto; align-items:center; min-height:62px; gap:2px; line-height:1.25; padding:0; font-size:clamp(.6rem,2.8vw,.78rem); text-decoration:none }
+  .vest nav.banda a[aria-current] { color:#ffd29c; box-shadow:none; font-weight:700 }
+  .vest nav.banda a[aria-current]::before {
+    content:""; position:absolute; top:calc(50% - 24px); left:50%;
+    transform:translateX(-50%); width:44px; height:30px;
+    border-radius:16px; background:#ffd29c20;
+  }
+  .vest nav.banda a:active { background:#ffffff10; border-radius:12px }
+  .banda svg { display:block; width:22px; height:22px }
+  .banda [aria-current] svg { stroke-width:2 }
   .vest .tablero h1 { grid-template-columns:100% }
   .control-vivo { grid-template-columns:1fr 1fr }
   .vest .fantasy .saldo { top:0 }
