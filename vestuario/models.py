@@ -191,3 +191,12 @@ class FotoPlantel(models.Model):
     jugador = models.OneToOneField(Jugador, on_delete=models.CASCADE)
     retrato = models.BinaryField(null=True)
     cancha = models.BinaryField(null=True)
+
+
+class MarcadorVivo(models.Model):
+    partido = models.OneToOneField(Partido, primary_key=True, on_delete=models.CASCADE, related_name="vivo")
+    estado = models.CharField(max_length=12, choices=[
+        ("juego", "En juego"), ("pausa", "Descanso"), ("fin", "Final provisional")])
+    goles = models.PositiveSmallIntegerField()
+    recibidos = models.PositiveSmallIntegerField()
+    version = models.PositiveIntegerField(default=1)

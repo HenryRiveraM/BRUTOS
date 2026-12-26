@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Notificaciones{% endblock %}
+{% block contenido %}
+<div class="franja"><div><p class="etiqueta"><i class="rayas"></i>Vestuario</p><h1>Notificaciones<span>.</span></h1>
+<a href="{% url 'app' %}">Configurar avisos</a></div></div>
+<div class="dupla">
+<section class="bloque"><h2>Ahora</h2>
+{% for p in directos %}<a class="fila" href="{% url 'directo' p.pk %}">{{ p.vivo.get_estado_display }} · Bruto FC vs. {{ p.rival }}</a>{% endfor %}
+{% for tipo,p,fecha,titulo,url,cierre in abiertas %}
+<a class="fila" href="{{ url }}{% if tipo != 'fantasy' %}#{{ tipo }}{% endif %}"><span><b>{{ titulo }}</b><small>{{ p.rival }}{% if cierre %} · Hasta el {{ cierre|date:"d M · H:i" }}{% endif %}</small></span></a>
+{% empty %}{% if not directos %}<p>Sin avisos activos.</p>{% endif %}{% endfor %}
+</section>
+<section class="bloque"><h2>Últimos resultados</h2>
+{% for p in recientes %}<a class="fila" href="{% url 'jornada' p.pk %}"><span>Bruto FC vs. {{ p.rival }}<small>{{ p.inicio|date:"d M" }}</small></span><b>{{ p.goles }} – {{ p.recibidos }}</b></a>
+{% empty %}<p>Aún no hay resultados publicados.</p>{% endfor %}</section>
+</div>
+{% endblock %}

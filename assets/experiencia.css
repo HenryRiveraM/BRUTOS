@@ -1,0 +1,29 @@
+.campana { display:grid; place-items:center; min-width:40px; min-height:44px }
+.campana svg,.banda svg { width:21px; height:21px; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round; fill:none }
+.banda svg { display:none }
+[data-inicio] { display:block; font-weight:700; font-variant-numeric:tabular-nums; margin-block:8px }
+[data-inicio]:empty { display:none }
+.vest .tablero { padding:clamp(26px,5vw,80px) 4%; text-align:center; background:radial-gradient(ellipse at bottom,#822044,#220f1b); color:#fff6e8; border-radius:12px; margin:20px 0 }
+.vest .tablero .etiqueta { justify-content:center; color:inherit; margin-bottom:26px }
+.vest .tablero h1 { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:3vw; font-size:clamp(2rem,4vw,6rem); color:inherit; overflow-wrap:anywhere; margin:24px 0 }
+.tablero h1 b { font-size:clamp(4rem,9vw,12rem); color:#f0cb94; white-space:nowrap }
+.control-vivo { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; align-items:end; margin-top:16px }
+@media (prefers-reduced-motion:no-preference) {
+  .vest-amplio .interior { animation:entrada .19s ease-out }
+  @keyframes entrada { from {opacity:.45;transform:translateY(5px)} to {opacity:1;transform:none} }
+}
+@media (max-width:760px) {
+  html:has(nav.banda) { scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom)) }
+  .vest:has(nav.banda) { padding-bottom:calc(68px + env(safe-area-inset-bottom)) }
+  .vest.vest-amplio nav.banda { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; position:fixed; inset:auto 0 0; padding:0 2px env(safe-area-inset-bottom); z-index:20; border-top:1px solid #ffffff25 }
+  .vest nav.banda a { display:grid; justify-items:center; align-content:center; min-height:64px; gap:5px; padding:0; font-size:clamp(.6rem,2.8vw,.78rem); text-decoration:none }
+  .vest nav.banda a[aria-current] { color:#ffd29c; box-shadow:inset 0 3px currentColor }
+  .banda svg { display:block }
+  .vest .tablero h1 { grid-template-columns:100% }
+  .control-vivo { grid-template-columns:1fr 1fr }
+  .vest .fantasy .saldo { top:0 }
+  .vest header .acciones { gap:5px }
+  .vest header .marca { font-size:1.3rem; gap:6px }
+  .vest header .salir { padding:8px }
+  .vest .fila:has(time) { flex-wrap:wrap }
+}

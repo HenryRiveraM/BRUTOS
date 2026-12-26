@@ -1,3 +1,4 @@
+from .directo import directo
 from django.contrib.auth.views import LogoutView, PasswordResetConfirmView
 from . import aplicacion as app
 from django.urls import path
@@ -8,6 +9,8 @@ from .avanzadas import estadisticas
 from .seguridad import Restablecer, seguridad
 
 urlpatterns = [
+    path("vestuario/partido/<int:pk>/", directo, name="directo"),
+    path("vestuario/notificaciones/", app.notificaciones, name="notificaciones"),
     path("vestuario/seguridad/", seguridad, name="seguridad"),
     path("manifest.webmanifest", v.publico, {"archivo": "manifest.webmanifest"}),
     path("sw.js", v.publico, {"archivo": "sw.js"}),

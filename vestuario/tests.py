@@ -13,6 +13,36 @@ from .models import Alineacion, Foto, Invitacion, Jugador, Participacion, Partid
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
 class VestuarioTest(TestCase):
+    def test_directo(self):
+        url = reverse("directo", args=[self.p.pk])
+        estado = url + "?estado=1"
+        data = dict(goles=2, recibidos=1, estado="juego", revision=0)
+        self.p.goles = 8
+        self.p.recibidos = 3
+        self.p.save()
+        self.assertEqual(self.client.get(estado).status_code, 302)
+        self.client.force_login(self.jugadores[0])
+        self.assertNotIn("goles", self.client.get(estado).json())
+        self.assertEqual(self.client.post(url, data).status_code, 403)
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(url), "Iniciar partido")
+        self.client.post(url, dict(data, goles=-1))
+        self.assertNotIn("goles", self.client.get(estado).json())
+        self.client.post(url, data)
+        self.client.post(url, dict(data, goles=4))
+        self.assertEqual(self.client.get(estado).json()["goles"], 2)
+        self.client.force_login(self.jugadores[0])
+        self.assertContains(self.client.get(reverse("notificaciones")), "En juego")
+        self.assertContains(self.client.get(url), "2 : 1")
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.goles, 8)
+        self.p.publicado = True
+        self.p.save()
+        self.client.force_login(self.admin)
+        self.client.post(url, dict(data, revision=1))
+        self.assertEqual(self.client.get(estado).json()["goles"], 8)
+        self.assertEqual(self.p.vivo.version, 1)
+
     @classmethod
     def setUpTestData(cls):
         cls.jugadores = [Jugador.objects.create_user(f"bfc{i}", password="test-pass", first_name=f"Jugador {i}", is_staff=False) for i in range(5)]

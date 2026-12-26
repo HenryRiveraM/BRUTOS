@@ -166,3 +166,18 @@ def programados(request):
             or datos.get('event_name') not in ('schedule', 'workflow_dispatch')):
         return HttpResponse(status=403)
     return JsonResponse({'enviados': enviar()})
+
+
+@solo_jugador
+def notificaciones(request):
+    abiertas = list(avisos())
+    for v in Ventana.objects.filter(tipo="once", partido__publicado=False,
+                                     abre__lte=timezone.now()).select_related("partido"):
+        if v.abierta:
+            abiertas.append(("once", v.partido, v.abre, "Alineaciones abiertas",
+                             reverse("jornada", args=[v.partido_id]), v.cierra))
+    return render(request, "notificaciones.html", {
+        "abiertas": sorted(abiertas, key=lambda a: a[2], reverse=True),
+        "directos": Partido.objects.filter(publicado=False, vivo__estado__in=["juego", "pausa"]).select_related("vivo"),
+        "recientes": Partido.objects.filter(publicado=True)[:5],
+    })

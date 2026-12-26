@@ -118,10 +118,11 @@ def inicio(request):
     fichas, premios = temporada()
     pendientes = Partido.objects.filter(publicado=False).order_by("inicio")
     siguiente = pendientes.filter(inicio__gte=timezone.now()).first() or pendientes.last()
+    en_juego = pendientes.filter(vivo__estado__in=["juego", "pausa"]).select_related("vivo").first()
     ultima = Partido.objects.filter(publicado=True).first()
     ahora = timezone.now()
     abiertas = Ventana.objects.filter(Q(cierra__isnull=True) | Q(cierra__gt=ahora), partido__publicado=False, abre__lte=ahora).select_related("partido")
-    return render(request, "inicio.html", {"dorsal": dorsal_plantel(request.user), "ficha": fichas[request.user.pk], "siguiente": siguiente, "ultima": ultima,
+    return render(request, "inicio.html", {"dorsal": dorsal_plantel(request.user), "ficha": fichas[request.user.pk], "siguiente": siguiente, "en_juego": en_juego, "ultima": ultima,
                   "ganadores": premios.get(ultima.pk, []) if ultima else [], "abiertas": abiertas})
 
 

@@ -1,5 +1,6 @@
 {% extends "base.html" %}{% block title %}Gestionar jornada{% endblock %}{% block contenido %}
 <a class="enlace" href="{% url 'gestion' %}">Volver al panel del club</a><div class="franja"><div><p class="etiqueta"><i class="rayas"></i>Gestionar jornada</p><h1>vs. {{ p.rival }}<span>.</span></h1><p>{{ p.inicio|date:"d M Y · H:i" }} · {{ p.cancha }} · Fútbol {{ p.formato }}</p></div><img class="fondo-franja" src="/assets/rapido/35.webp" alt=""></div>
+{% if not p.publicado %}<div class="fila">{% if not p.vivo %}<time data-inicio="{{ p.inicio|date:'c' }}"></time>{% endif %}<a class="bot" href="{% url 'directo' p.pk %}">Marcador en vivo</a></div>{% endif %}
 {% include "arte.html" %}
 {% include "reales.html" %}
 

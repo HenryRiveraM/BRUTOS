@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Marcador · {{ p.rival }}{% endblock %}
+{% block contenido %}
+<a class="enlace" href="{% if user.is_staff %}{% url 'acta' p.pk %}{% else %}{% url 'jornada' p.pk %}{% endif %}">Volver a la jornada</a>
+<section class="tablero" {% if not p.publicado %}data-directo{% endif %}>
+  <p class="etiqueta"><i class="rayas"></i>Fútbol {{ p.formato }} · Marcador</p>
+  <div aria-live="polite" aria-atomic="true">
+    <strong id="fase">{{ datos.estado }}</strong>
+    <h1>Bruto FC <b id="tantos">{{ datos.goles|default_if_none:"–" }} : {{ datos.rival|default_if_none:"–" }}</b> {{ p.rival }}</h1>
+  </div>
+  <time data-inicio="{{ datos.inicio }}"></time>
+  <p>{{ p.inicio|date:"d M · H:i" }} · {{ p.cancha }}</p>
+  <small id="conexion" role="status"></small>
+</section>
+{% if control %}
+<section class="bloque">
+<h2>Actualizar marcador</h2>
+<p>Solo para el vestuario. Al terminar, publica el resultado oficial desde el acta.</p>
+<form method="post" class="control-vivo">{% csrf_token %}{{ control.as_div }}
+<button class="bot">{% if datos.inicio %}Iniciar partido{% else %}Guardar cambios{% endif %}</button></form>
+</section>
+{% endif %}
+{% endblock %}

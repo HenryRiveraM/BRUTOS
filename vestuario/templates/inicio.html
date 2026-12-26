@@ -23,12 +23,15 @@
 <div class="actualidad">
   <section class="bloque">
     <h2>Jornada activa</h2>
+    {% if en_juego %}<a class="fila" href="{% url 'directo' en_juego.pk %}"><b>{{ en_juego.vivo.get_estado_display }} · {{ en_juego.rival }}</b>Ver marcador</a>{% endif %}
     {% if siguiente %}
       <div class="proximo">
         {% include "afiche.html" with partido=siguiente only %}
         <div>
           <h3>Bruto FC vs. {{ siguiente.rival }}</h3>
           <p>{{ siguiente.inicio|date:"d M · H:i" }} · {{ siguiente.cancha }}</p>
+          {% if siguiente != en_juego %}<time data-inicio="{{ siguiente.inicio|date:'c' }}"></time>
+          <a class="enlace" href="{% url 'directo' siguiente.pk %}">Ver marcador</a>{% endif %}
         </div>
         <a class="bot" href="{% url 'jornada' siguiente.pk %}">Ver jornada</a>
       </div>
