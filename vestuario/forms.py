@@ -30,15 +30,18 @@ class Perfil(forms.ModelForm):
         return valor
 
 
-RIVALES_FUTGOL = (
-    "Academia HDG", "Alfa Urban", "Arsenal", "Atletico Cali", "Bufalos FC",
-    "CAPH El Barrio FC", "Champiñones FC", "Cocos FC", "CPD", "Don Bosco",
-    "Elite RTC", "Elite Sport", "Gulag", "Hacienda Napoles", "Inter Mitentes FC",
-    "Japas FC", "Jueves de Frate", "Ke Jugadores", "LBFC", "Ociosos FC",
-    "Oozma Kappa", "Paisas FC", "Pakunes", "Peaky Blinders", "Rabbits FC",
-    "Sport Matozoide", "Team Lopez", "The Match", "Tiquipaya United", "Tugos FC",
-    "Wistumachetes",
+BOMBOS_FUTGOL = (
+    ("Team Lopez", "Ke Jugadores", "Arsenal", "Wistu Machetes", "Galácticos FC", "Pakunes", "Gulag", "Paisas FC"),
+    ("Atletico Cali", "LBFC", "CAPH El Barrio FC", "Sport Matozoide", "Elite RTC", "Inter Mitentes FC", "Nottingham Miedo", "Hacienda Napoles"),
+    ("Oozma Kappa", "Academia HDG", "The Match FC", "Rabbits FC", "Tiquipaya United", "Champiñones FC", "Los Chingones FC", "Elite Sport"),
+    ("Don Bosco", "Jueves de Frate", "Alfa Urban", "Bruto FC", "Peaky Blinders", "Cruz del Sur", "Bufalos FC", "Cocos FC"),
 )
+RIVALES_FUTGOL = sorted(
+    (nombre for bombo in BOMBOS_FUTGOL for nombre in bombo if nombre != "Bruto FC"),
+    key=str.casefold,
+)
+# Mantener las actas del calendario inicial en el balance histórico.
+RIVALES_ANTERIORES = ("CPD", "Japas FC", "Ociosos FC", "Tugos FC", "The Match", "Wistumachetes")
 
 
 class NuevaJornada(forms.ModelForm):

@@ -312,3 +312,23 @@
   .vest-amplio:not(.inicio-equipo) .numeros:not(.recuento) > div { padding: 12px; }
   .vest-amplio .siete .tablero-equipo { margin-inline: -8px; }
 }
+
+.bombos {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: var(--espacio);
+  margin: var(--espacio) 0 8px;
+}
+.bombos section { border: 1px solid var(--borde); border-radius: 10px; overflow: hidden; }
+.vest .bombos h3 { margin: 0; padding: 14px 16px; background: var(--elevado,#efe6da); }
+.bombos ul { list-style: none; padding: 0; margin: 0; }
+.bombos li { display: flex; align-items: center; gap: 8px; padding: 10px 16px; min-height: 46px; }
+.bombos li + li { border-top: 1px solid var(--borde); }
+.bombos .nuestro-club { background: var(--granate); color: var(--crema); }
+.bombos section:has(.nuestro-club) { border-color: var(--oro, var(--granate)); }
+@media(max-width:1050px) { .bombos { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:520px) {
+  .bombos { gap: 8px; }
+  .bombos li { font-size: .81rem; padding: 7px; min-height: 54px; }
+  .vest .bombos h3 { padding: 10px 7px; font-size: 1.35rem; }
+}

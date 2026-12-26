@@ -25,7 +25,7 @@ from .avanzadas import individual, jornadas as jornadas_publicadas
 from .estadisticas import temporada
 from .fantasy import DEBUT, filas_acta, guardar_incidencias
 from .plantel import FORMACIONES, POLERAS, datos_jornada, es_debut, dorsal_plantel, foto_debut, resumen_plantel
-from .forms import RIVALES_FUTGOL
+from .forms import BOMBOS_FUTGOL, RIVALES_ANTERIORES, RIVALES_FUTGOL
 from .forms import Alta, FechaJornada, Horario, NuevaJornada, Perfil, imagen_web
 from .models import (Alineacion, AlineacionReal, Comentario, Foto, Invitacion, Jugador, Nota, Participacion,
                      Partido, Reaccion, RegistroJornada, Ventana, Voto)
@@ -128,13 +128,14 @@ def inicio(request):
 @login_required
 def camino(request):
     publicados = list(Partido.objects.filter(publicado=True, goles__isnull=False, recibidos__isnull=False))
-    rivales = {nombre.casefold() for nombre in RIVALES_FUTGOL}
+    rivales = {nombre.casefold() for nombre in (*RIVALES_FUTGOL, *RIVALES_ANTERIORES)}
     for partido in publicados:
         partido.en_liga = partido.rival.strip().casefold() in rivales
     partidos = [p for p in publicados if p.en_liga]
     ganados = sum(p.goles > p.recibidos for p in partidos)
     empates = sum(p.goles == p.recibidos for p in partidos)
     return render(request, "camino.html", {
+        "bombos": BOMBOS_FUTGOL,
         "publicados": publicados, "partidos": partidos, "ganados": ganados, "empates": empates,
         "perdidos": len(partidos) - ganados - empates, "puntos": 3 * ganados + empates,
         "diferencia": sum(p.goles - p.recibidos for p in partidos),

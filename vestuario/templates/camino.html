@@ -2,14 +2,34 @@
 {% block title %}Camino a la clasificación{% endblock %}
 {% block contenido %}
 {% include "franja.html" with titulo="Camino a la clasificación" etiqueta="Futgol · Edición aniversario" imagen="jornada-2/mini/449" only %}
-<div class="ruta">
-  <div><small>01 · En curso</small><h3>Liga</h3>Clasifican los primeros 32.</div>
-  <div><small>02 · Clasificados</small><h3>4 grupos de 8</h3>32 equipos en total.</div>
-  <div><small>03 · Eliminatorias</small><h3>Cruces</h3>Partido único o ida y vuelta por confirmar.</div>
-</div>
+<section class="bloque" id="bombos">
+  <p class="etiqueta">Fase de liga · 32 equipos</p>
+  <h2>Bruto FC en el bombo 4</h2>
+  <p>FutGol distribuyó a los equipos en cuatro bombos para el sorteo. Compartir bombo no confirma un enfrentamiento.</p>
+  <div class="bombos">
+    {% for bombo in bombos %}
+    <section>
+      <h3>Bombo {{ forloop.counter }}</h3>
+      <ul>
+        {% for nombre in bombo %}
+        {% if nombre == "Bruto FC" %}
+        <li class="nuestro-club"><img src="/assets/escudo-claro.webp" width="22" height="22" alt=""> <b>{{ nombre }}</b></li>
+        {% else %}<li>{{ nombre }}</li>{% endif %}
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+  <a class="enlace" href="https://www.instagram.com/p/DhYRBN3o_iy/?img_index=4" target="_blank" rel="noopener noreferrer">Ver bombos en Copa FutGol</a>
+</section>
+<details>
+  <summary>Formato y clasificación</summary>
+  <p>El anuncio confirma 32 equipos en cuatro bombos de ocho y una liga estilo Champions. Los cruces se anunciarán por separado.</p>
+  <p>El formato preliminar contemplaba cuatro grupos de ocho para las eliminatorias. Falta confirmar el corte de clasificación y si los cruces serán a partido único o de ida y vuelta.</p>
+</details>
 <section class="bloque" id="liga">
   <h2>Bruto FC en liga</h2>
-  <p>40 equipos anunciados. Falta confirmar cuántos juegan la liga y cuántas fechas tendrá. Sin la tabla general aún no sabemos nuestro puesto ni el corte del 32.º.</p>
+  <p>En la <a class="enlace" href="https://www.instagram.com/copa_futgol/p/DhY6EtYGkx6/" target="_blank" rel="noopener noreferrer">tabla de la jornada 1</a> quedamos en el puesto 7 de 32 con 3 puntos y diferencia de +3. El balance de abajo incluye las jornadas seleccionadas.</p>
   <div class="numeros">
     <div><strong id="pts">{{ puntos }}</strong>Puntos</div>
     <div><strong id="pj">{{ partidos|length }}</strong>Jugados</div>
@@ -24,14 +44,14 @@
   <h2>¿Cuántos puntos nos faltan?</h2>
   <p>Prueba un escenario con 3 puntos por victoria, 1 por empate y 0 por derrota. Superar una estimación no garantiza el pase.</p>
   <div class="escenario">
-    <label>Puntos finales estimados del 32.º<input type="number" id="corte" min="0" step="1" placeholder="Ej. 12"></label>
+    <label>Corte estimado en puntos<input type="number" id="corte" min="0" step="1" placeholder="Ej. 12"></label>
     <label>Partidos por jugar (opcional)<input type="number" id="restan" min="0" step="1" placeholder="Sin confirmar"></label>
   </div>
   <div id="proyeccion" aria-live="polite"></div>
 </section>
 <section class="bloque">
   <h2>Resultados incluidos</h2>
-  <p>Se cuentan las jornadas publicadas contra los rivales del fixture inicial. Ajusta la selección para incluir rivales nuevos o excluir amistosos y cruces. Los cambios solo afectan esta simulación.</p>
+  <p>Se cuentan las jornadas publicadas contra los equipos de los bombos y del calendario inicial. Ajusta la selección para incluir rivales nuevos o excluir amistosos y cruces. Los cambios solo afectan esta simulación.</p>
   {% for p in publicados %}
   <label class="fila"><span><input type="checkbox" data-marcador data-gf="{{ p.goles }}" data-gc="{{ p.recibidos }}" {% if p.en_liga %}checked{% endif %}> {{ p.inicio|date:"d M" }} · {{ p.rival }}</span><b>{{ p.goles }} – {{ p.recibidos }}</b></label>
   {% empty %}<p>Aún no hay marcadores publicados.</p>{% endfor %}

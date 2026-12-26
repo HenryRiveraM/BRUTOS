@@ -35,6 +35,10 @@ class VestuarioTest(TestCase):
         for rival, gf, gc in [("Alfa Urban", 3, 0), ("CPD", 1, 1), ("LBFC", 0, 2), ("Amistoso", 9, 0)]:
             Partido.objects.create(rival=rival, inicio=timezone.now(), publicado=True, goles=gf, recibidos=gc)
         contexto = self.client.get(url).context
+        bombos = contexto["bombos"]
+        self.assertEqual([len(b) for b in bombos], [8] * 4)
+        self.assertEqual(len({n for b in bombos for n in b}), 32)
+        self.assertIn("Bruto FC", bombos[3])
         self.assertEqual(contexto["puntos"], 4)
         self.assertEqual(contexto["diferencia"], 1)
         self.assertEqual(len(contexto["partidos"]), 3)
