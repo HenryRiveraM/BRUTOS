@@ -6,7 +6,7 @@
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/icono-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="/assets/app.css?v=carga2"><script src="/assets/app.js?v=carga1"></script>
-{% if user.is_authenticated %}<link rel="stylesheet" href="/assets/secciones.css?v=bombos1"><link rel="stylesheet" href="/assets/experiencia.css?v=barra3"><script defer src="/assets/experiencia.js"></script>{% endif %}
+{% if user.is_authenticated %}<link rel="stylesheet" href="/assets/secciones.css?v=bombos1"><link rel="stylesheet" href="/assets/experiencia.css?v=movil4"><script defer src="/assets/movil.js"></script><script defer src="/assets/experiencia.js"></script>{% endif %}
 {% block estilos_pagina %}{% endblock %}
 </head><body class="vest{% if user.is_authenticated %} vest-amplio{% endif %}{% block clase_pagina %}{% endblock %}">
 <div id="carga-club" role="status" hidden>
@@ -15,7 +15,7 @@
   <a class="skip" href="#principal">Saltar al contenido</a>
 <header><a class="marca" href="/"><img src="/assets/escudo-claro.webp" width="38" height="38" alt="">Bruto FC</a>
 <div class="acciones">{% if user.is_authenticated %}{% if user.is_staff %}<a href="{% url 'gestion' %}">Administrar</a><a href="{% url 'plantel' %}">Plantel</a>{% endif %}
-{% if not user.is_staff %}<a class="campana" aria-label="Notificaciones" href="{% url 'notificaciones' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4ZM10 21h4"/></svg></a>{% endif %}
+{% if not user.is_staff %}<a class="campana" data-cuenta="{{ user.pk }}" aria-label="Notificaciones" href="{% url 'notificaciones' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4ZM10 21h4"/></svg><b hidden></b></a>{% endif %}
 <a href="{% url 'app' %}">Mi app</a>
 <form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="salir">Salir</button></form>{% else %}<a href="/">Volver al club</a>{% endif %}</div></header>
 {% if user.is_authenticated and not user.is_staff %}<nav class="banda" aria-label="Vestuario">
@@ -24,7 +24,8 @@
 <a href="{% url 'plantel' %}" {% if request.resolver_match.url_name == 'plantel' %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 7m2 2q4 1 4 6"/></svg>Plantel</a>
 <a href="{% url 'fantasy' %}" {% if request.resolver_match.url_name == 'fantasy' %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/></svg>Fantasy</a>
 <a href="{% url 'ranking' %}" {% if request.resolver_match.url_name == 'ranking' %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21V10h6v11m0 0V3h6v18m0 0v-7h6v7H3"/></svg>Ranking</a>
-<a href="{% url 'ficha' user.pk %}" {% if request.resolver_match.url_name == 'ficha' %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a4 4 0 1 0 .01 0M4 21a8 8 0 0 1 16 0Z"/></svg>Mi ficha</a></nav>{% endif %}
+<a href="{% url 'ficha' user.pk %}" {% if request.resolver_match.url_name == 'ficha' %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a4 4 0 1 0 .01 0M4 21a8 8 0 0 1 16 0Z"/></svg><img class="avatar-nav" data-foto="{% url 'retrato' user.pk %}" width="26" height="26" alt="" hidden>Mi ficha</a></nav>{% endif %}
+{% if user.is_authenticated and request.method == "GET" %}<div id="deslizar" role="status" hidden></div>{% endif %}
 <main id="principal" class="interior">
 {% for msg in messages %}<p class="aviso {{ msg.tags }}" role="status">{{ msg }}</p>{% endfor %}
 {% block contenido %}{% endblock %}</main><footer><button class="tema salir" type="button">Modo oscuro</button></footer>

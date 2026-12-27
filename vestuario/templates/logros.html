@@ -1,4 +1,4 @@
-<section class="bloque" id="logros">
+<section class="bloque" id="logros"{% if user.pk == ficha.jugador.pk %} data-propios{% endif %}>
   <p class="etiqueta">{{ ganados }} de {{ logros|length }} desbloqueados</p>
   <h2>Logros</h2>
   <div class="insignias">

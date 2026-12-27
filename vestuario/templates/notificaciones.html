@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Notificaciones{% endblock %}
 {% block contenido %}
+{{ claves|json_script:"avisos-leidos" }}
 <div class="franja"><div><p class="etiqueta"><i class="rayas"></i>Vestuario</p><h1>Notificaciones<span>.</span></h1>
 <a href="{% url 'app' %}">Configurar avisos</a></div></div>
 <div class="dupla">

@@ -54,12 +54,12 @@ def clave():
     return Vapid.from_pem(fila.privada.encode())
 
 
-def avisos():
+def avisos(incluir_once=False):
     ahora = timezone.now()
-    for v in Ventana.objects.filter(partido__publicado=False, tipo__in=['lista', 'voto'],
+    for v in Ventana.objects.filter(partido__publicado=False, tipo__in=['lista', 'voto', 'once'] if incluir_once else ['lista', 'voto'],
                                      abre__lte=ahora).select_related('partido'):
         if v.abierta:
-            yield (v.tipo, v.partido, v.abre, v.get_tipo_display() + ' abierta',
+            yield (v.tipo, v.partido, v.abre, ('Alineaciones abiertas' if v.tipo == 'once' else v.get_tipo_display() + ' abierta'),
                    reverse('jornada', args=[v.partido_id]), v.cierra)
     p = Partido.objects.filter(publicado=False, inicio__gt=ahora).order_by('inicio').first()
     if p and p.inicio <= ahora + timedelta(hours=2):
@@ -170,14 +170,14 @@ def programados(request):
 
 @solo_jugador
 def notificaciones(request):
-    abiertas = list(avisos())
-    for v in Ventana.objects.filter(tipo="once", partido__publicado=False,
-                                     abre__lte=timezone.now()).select_related("partido"):
-        if v.abierta:
-            abiertas.append(("once", v.partido, v.abre, "Alineaciones abiertas",
-                             reverse("jornada", args=[v.partido_id]), v.cierra))
+    abiertas = sorted(avisos(incluir_once=True), key=lambda a: a[2], reverse=True)
+    directos = list(Partido.objects.filter(publicado=False, vivo__estado__in=["juego", "pausa"]))
+    recientes = list(Partido.objects.filter(publicado=True)[:5])
+    claves = [f"{tipo}-{p.pk}-{fecha.timestamp()}" for tipo, p, fecha, *_ in abiertas]
+    claves.extend(f"directo-{p.pk}" for p in directos)
+    claves.extend(f"resultado-{p.pk}" for p in recientes)
+    if "resumen" in request.GET:
+        return JsonResponse({"avisos": claves})
     return render(request, "notificaciones.html", {
-        "abiertas": sorted(abiertas, key=lambda a: a[2], reverse=True),
-        "directos": Partido.objects.filter(publicado=False, vivo__estado__in=["juego", "pausa"]).select_related("vivo"),
-        "recientes": Partido.objects.filter(publicado=True)[:5],
+        "abiertas": abiertas, "directos": directos, "recientes": recientes, "claves": claves,
     })

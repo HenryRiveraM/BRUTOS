@@ -22,6 +22,22 @@ class VestuarioTest(TestCase):
         for enlace in enlaces:
             self.assertEqual(enlace.count("<svg "), 1)
 
+    def test_experiencia_movil(self):
+        url = reverse("notificaciones")
+        self.assertEqual(self.client.get(url + "?resumen=1").status_code, 302)
+        yo, otro = self.jugadores[:2]
+        self.client.force_login(yo)
+        Ventana.objects.create(partido=self.p, tipo="once", abre=timezone.now() - timedelta(hours=1))
+        claves = self.client.get(url + "?resumen=1").json()["avisos"]
+        self.assertEqual(len(claves), 1)
+        self.assertEqual(self.client.get(url).context["claves"], claves)
+        propia = self.client.get(reverse("ficha", args=[yo.pk]))
+        self.assertContains(propia, "data-propios")
+        self.assertContains(propia, 'id="deslizar"')
+        ajena = self.client.get(reverse("ficha", args=[otro.pk]))
+        self.assertNotContains(ajena, "data-propios")
+        self.assertContains(ajena, 'data-foto="' + reverse("retrato", args=[yo.pk]) + '"')
+
     def test_directo(self):
         url = reverse("directo", args=[self.p.pk])
         estado = url + "?estado=1"
