@@ -64,6 +64,7 @@ class FantasyTests(TestCase):
             self.client.post(self.url, self.data)
         self.assertEqual(EquipoFantasy.objects.count(), 2)
         self.assertEqual(self.p.mercado.precios["16"], 12)
+        self.assertFalse(self.client.get(self.url).context["duelos"])
         self.p.inicio = self.ahora - timedelta(minutes=1)
         self.p.save()
         self.client.post(self.url, dict(self.data, formacion="3-2-1"))
@@ -76,6 +77,12 @@ class FantasyTests(TestCase):
         r = self.client.get(self.url)
         self.assertEqual([pts for _, pts in r.context["tabla"]], [13, 13])
         self.assertContains(r, "Pep Guardiola")
+        self.assertEqual([e["total"] for e in r.context["duelos"][0]["equipos"]], [13, 13])
+        self.assertEqual([d for d, _, _ in r.context["ultima"].ideal], [17, 16])
+        self.assertContains(r, "Equipo ideal · 13 pts")
+        rivera = next(j for j in r.context["jugadores"] if j["pk"] == 16)
+        self.assertEqual(rivera["serie"], [("Fecha 2", 12), ("Actual", 13)])
+        self.assertEqual(rivera["variacion"], 1)
 
     def test_validacion_y_fichajes(self):
         self.client.post(self.url, dict(self.data, reservas=[16, 9]))
@@ -95,6 +102,11 @@ class FantasyTests(TestCase):
         self.assertFalse(nuevo.equipos_fantasy.exists())
         self.client.post(self.url, dict(self.data, partido=3, reservas=[4, 8]))
         self.assertEqual(nuevo.equipos_fantasy.count(), 1)
+        cambios = self.client.get(self.url).context["movimientos"]
+        self.assertEqual([len(fila[2]) for fila in cambios], [2, 9])
+        self.assertEqual(len(cambios[0][3]), 2)
+        self.client.force_login(self.b)
+        self.assertFalse(self.client.get(self.url).context["movimientos"])
 
     def test_puntos(self):
         self.assertEqual(puntuar(dict(goles=1, asistencias=1, nota=9.1, premio=True),

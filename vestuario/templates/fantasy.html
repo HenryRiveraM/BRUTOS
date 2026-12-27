@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Bruto Fantasy{% endblock %}
+{% block estilos_pagina %}<link rel="stylesheet" href="/assets/duelos.css">{% endblock %}
 {% block contenido %}
 <div class="fantasy">
 {% include "franja.html" with titulo="Bruto Fantasy" etiqueta="Liga del vestuario · Desde la fecha 2" imagen="debut/mini/32" only %}
-<div class="fantasy-nav">{% if not user.is_staff %}<a href="#equipo">Mi equipo</a>{% endif %}<a href="#mercado">Mercado</a><a href="#tabla">Clasificación</a><a href="#fechas">Jornadas</a><a href="#premios">Premios</a></div>
+<div class="fantasy-nav">{% if not user.is_staff %}<a href="#equipo">Mi equipo</a>{% endif %}<a href="#mercado">Mercado</a>{% if not user.is_staff %}<a href="#fichajes">Fichajes</a>{% endif %}<a href="#comparar">Comparar</a><a href="#tabla">Clasificación</a><a href="#fechas">Jornadas</a><a href="#premios">Premios</a></div>
 <section class="bloque" id="equipo">
 {% if proxima %}<div><p class="etiqueta">Fecha {{ proxima.numero }} · Mercado abierto</p>
 <h2>vs. {{ proxima.rival }}</h2></div>
@@ -32,10 +33,13 @@
 <section id="mercado" class="bloque">
 <h2>Mercado</h2>
 <p>100 M por equipo. Primer armado libre, después hasta dos incorporaciones por fecha. Los precios se fijan al primer fichaje de la jornada. Mantienes el coste de quienes continúan en tu equipo.</p>
+<p>Abre un jugador para consultar su valor por fecha y el cambio desde el precio anterior.</p>
 <div class="lista-precios">{% for j in jugadores %}
-<div class="fila"><div class="espalda" data-polera="{{ j.polera }}"></div>
+<details class="cotizacion"><summary class="fila"><span class="espalda" data-polera="{{ j.polera }}"></span>
 <span><b>{{ j.nombre }}</b><small> #{{ j.pk }}{% if not j.registrado %} · Sin cuenta{% endif %}</small></span>
-<strong>{{ j.precio }} M{% if j.precio != j.coste %}<small>Tu coste {{ j.coste }} M</small>{% endif %}</strong></div>
+<strong>{{ j.precio }} M{% if j.precio != j.coste %}<small>Tu coste {{ j.coste }} M</small>{% endif %}{% if j.variacion != None %}<small>{% if j.variacion > 0 %}+{% endif %}{{ j.variacion }} M</small>{% endif %}</strong></summary>
+{% for fecha,valor in j.serie %}<div class="valor"><span>{{ fecha }}</span><meter min="0" max="16" value="{{ valor }}"></meter><b>{{ valor }} M</b></div>{% endfor %}
+</details>
 {% endfor %}</div>
 <details><summary>Reglas y puntuación</summary>
 <p>Solo se puntúa desde la fecha 2 al publicar el acta. Si falta un titular, entra la primera reserva que jugó, luego la segunda. Se cuentan hasta siete jugadores, sin multiplicadores.</p>
@@ -44,10 +48,15 @@
 <p>El debut fija el precio inicial en 8 M para quienes no jugaron y 9 M más 1 M por cada tres puntos individuales para quienes jugaron, hasta 15 M. Cada fecha, sumar al menos 5 puntos sube el precio 1 M y sumar menos de 2 lo baja 1 M. Los valores se ajustan para que siempre se pueda armar un equipo.</p>
 </details>
 </section>
+{% include "analisis_fantasy.html" %}
 <div class="dupla"><section class="bloque" id="tabla"><h2>Clasificación Fantasy</h2>
 {% for entrenador,total in tabla %}<div class="fila"><b>{{ forloop.counter }}. {{ entrenador.nombre }}</b><strong>{{ total }} pts</strong></div>{% empty %}<p>Todos arrancan con 0 puntos. La tabla se actualizará al publicar la segunda jornada.</p>{% endfor %}</section>
 <section class="bloque" id="fechas"><h2>Jornadas</h2>
 {% for p in fechas %}<h3>Fecha {{ p.numero }} · {{ p.rival }}</h3><p>{{ p.inicio|date:"d M · H:i" }} · {% if p.publicado %}Final{% elif p == proxima %}Mercado abierto{% else %}Pendiente{% endif %}</p>
+{% if p.publicado %}<details><summary>Equipo ideal · {{ p.total_ideal }} pts</summary>
+<p>Los siete mejores puntajes Fantasy del acta, sin límite de presupuesto ni posición. En caso de empate se ordenan por dorsal.</p>
+{% for d,nombre,pts in p.ideal %}<div class="fila"><span>#{{ d }} · {{ nombre }}</span><b>{{ pts }} pts</b></div>{% endfor %}
+{% if p.ideal|length < 7 %}<p>El acta tiene menos de siete jugadores con puntaje.</p>{% endif %}</details>{% endif %}
 {% if p.mio %}<p><b>Tu equipo · {{ p.mio.formacion }}</b></p><p>{{ p.nombres|slice:":7"|join:", " }} · Reservas {{ p.nombres|slice:"7:"|join:", " }}</p>{% endif %}
 {% for entrenador,total,detalle in p.resultados %}<details><summary>{{ entrenador.nombre }} · {{ total }} pts</summary>
 {% for titular,jugador,valor in detalle %}<div class="fila"><span>{{ titular }}{% if not jugador %} · Ausente{% elif jugador != titular %} · Entró {{ jugador }}{% endif %}</span><b>{{ valor }} pts</b></div>{% endfor %}

@@ -169,6 +169,43 @@ def resumen(partidos, fichas):
     return precios, registrados, [(fichas[i].jugador, n) for i, n in tabla.most_common()]
 
 
+def analisis(fechas, jugadores, proxima, ahora):
+    mercados = [p for p in fechas if p.publicado or p.inicio <= ahora or p == proxima]
+    for j in jugadores:
+        clave = str(j["pk"])
+        serie = [(f"Fecha {p.numero}", p.precios[clave]) for p in mercados]
+        if not proxima and (not serie or serie[-1][1] != j["precio"]):
+            serie.append(("Actual", j["precio"]))
+        j["serie"] = serie
+        j["variacion"] = j["precio"] - serie[-2][1] if len(serie) > 1 else None
+
+    movimientos, duelos = [], []
+    previo = None
+    for p in fechas:
+        if p.mio:
+            anteriores = previo.dorsales if previo else []
+            altas = [(NOMBRES[d], p.mio.costes[str(d)]) for d in p.mio.dorsales if d not in anteriores]
+            bajas = [NOMBRES[d] for d in anteriores if d not in p.mio.dorsales]
+            movimientos.append((p.numero, p.rival, altas, bajas, sum(p.mio.costes.values())))
+            previo = p.mio
+        if not p.publicado:
+            continue
+        mejores = sorted(p.puntos, key=lambda d: (-p.puntos[d], d))[:7]
+        p.ideal = [(d, NOMBRES[d], p.puntos[d]) for d in mejores]
+        p.total_ideal = sum(p.puntos[d] for d in mejores)
+        if len(p.resultados) >= 2:
+            equipos = {e.entrenador_id: e for e in p.equipos_fantasy.all()}
+            duelos.append({
+                "fecha": f"Fecha {p.numero} · {p.rival}",
+                "equipos": [{"nombre": j.nombre, "total": total, "detalle": detalle,
+                             "formacion": equipos[j.pk].formacion,
+                             "coste": sum(equipos[j.pk].costes.values()),
+                             "reservas": [NOMBRES[d] for d in equipos[j.pk].dorsales[7:]]}
+                            for j, total, detalle in p.resultados],
+            })
+    return movimientos[::-1], duelos[::-1]
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def fantasy(request):
@@ -215,8 +252,10 @@ def fantasy(request):
         p.mio = propios.get(p.pk)
         if p.mio:
             p.nombres = [NOMBRES[d] for d in p.mio.dorsales]
+    movimientos, duelos = analisis(fechas, jugadores, proxima, ahora)
     ultima = next((p for p in reversed(fechas) if p.resultados), None)
     return render(request, "fantasy.html", {
+        "movimientos": movimientos, "duelos": duelos,
         "premios": ultima.premios if ultima else [], "proxima": proxima, "fechas": reversed(fechas), "tabla": tabla, "ultima": ultima,
         "equipo": equipo, "confirmado": actual, "jugadores": jugadores, "formaciones": FORMACIONES[7],
         "puestos": seleccion[:7], "reservas": seleccion[7:], "fantasy": True,

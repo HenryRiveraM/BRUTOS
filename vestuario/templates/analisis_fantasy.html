@@ -1,0 +1,27 @@
+<div class="dupla">
+{% if not user.is_staff %}
+<section class="bloque" id="fichajes">
+<h2>Mis fichajes</h2>
+<p>Cambios entre tus plantillas confirmadas. Cada fecha conserva la última versión guardada.</p>
+{% for numero,rival,altas,bajas,total in movimientos %}
+<details {% if forloop.first %}open{% endif %}><summary>Fecha {{ numero }} · {{ rival }}</summary>
+{% if altas %}<p class="etiqueta">{% if forloop.last %}Plantilla inicial{% else %}Altas{% endif %}</p>
+{% for nombre,coste in altas %}<div class="fila"><span>{{ nombre }}</span><b>{{ coste }} M</b></div>{% endfor %}
+{% else %}<p>Sin incorporaciones</p>{% endif %}
+{% if bajas %}<p><b>Bajas</b> · {{ bajas|join:", " }}</p>{% endif %}
+<p><b>Coste de la plantilla</b> · {{ total }} M</p></details>
+{% empty %}<p>Confirma tu primer equipo para iniciar el historial.</p>{% endfor %}
+</section>
+{% endif %}
+<section class="bloque" id="comparar">
+<h2>Comparar equipos</h2>
+{% if duelos %}
+<label>Jornada<select id="fecha-duelo">{% for d in duelos %}<option value="{{ forloop.counter0 }}">{{ d.fecha }}</option>{% endfor %}</select></label>
+<div class="versus"><label>Equipo A<select></select></label><label>Equipo B<select></select></label></div>
+<div class="versus" id="balance" aria-live="polite"></div>
+<p id="diferencia"></p>
+{{ duelos|json_script:"duelos" }}
+<script defer src="/assets/duelos.js"></script>
+{% else %}<p>Podrás comparar dos equipos cuando haya una jornada publicada con al menos dos plantillas confirmadas.</p>{% endif %}
+</section>
+</div>
