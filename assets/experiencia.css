@@ -63,3 +63,12 @@
   @keyframes brillo-logro { 35% { box-shadow:0 0 0 2px #ffd29c,0 0 20px #edba6f66 } }
   @keyframes medalla { 0% { transform:scale(.6) rotate(-15deg) } 55% { transform:scale(1.25) rotate(8deg) } }
 }
+
+.cabecera-acta { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px }
+.vest .mini-polera { display:block; flex:none; width:58px; margin:0 0 0 auto; filter:drop-shadow(0 2px 2px #0003) }
+.identidad-voto > div { min-width:0; overflow-wrap:anywhere }
+.identidad-voto { gap:clamp(7px,2vw,14px) }
+@media(max-width:420px) {
+  .vest .mini-polera { width:48px }
+  .identidad-voto img { width:48px; height:48px }
+}

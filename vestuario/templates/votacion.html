@@ -1,3 +1,4 @@
+{% load uniformes %}
 <section class="boleta" id="voto" aria-labelledby="titulo-voto">
   <div class="boleta-portada">
     <div>
@@ -18,11 +19,13 @@
       </div>
       <div class="tarjetas-voto">
         {% for c in companeros %}
+          {% uniforme c.jugador as camiseta %}
           <fieldset class="tarjeta-voto">
             <legend class="solo-lector">{{ c.jugador.nombre }}</legend>
             <div class="identidad-voto">
               <img src="{% url 'retrato' c.jugador_id %}" alt="" width="68" height="68" loading="lazy">
-              <div><h3>{{ c.jugador.nombre }}</h3><p>{% if c.jugador.dorsal != None %}#{{ c.jugador.dorsal }}{% if c.jugador.posicion %} · {% endif %}{% endif %}{{ c.jugador.posicion }}</p></div>
+              <div><h3>{{ c.jugador.nombre }}</h3><p>{% if camiseta.dorsal != None %}#{{ camiseta.dorsal }}{% if c.jugador.posicion %} · {% endif %}{% endif %}{{ c.jugador.posicion }}</p></div>
+              {% include "polera_mini.html" %}
             </div>
             <label class="nota-voto">Tu nota
               <input type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="—" name="nota_{{ c.jugador_id }}" required>

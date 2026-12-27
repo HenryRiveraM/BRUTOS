@@ -38,6 +38,22 @@ class VestuarioTest(TestCase):
         self.assertNotContains(ajena, "data-propios")
         self.assertContains(ajena, 'data-foto="' + reverse("retrato", args=[yo.pk]) + '"')
 
+    def test_poleras_acta_y_votacion(self):
+        for j, nombre in zip(self.jugadores, ["Rivera", "Checho", "Brugui", "Junior"]):
+            j.first_name = nombre
+            j.save()
+            Participacion.objects.create(partido=self.p, jugador=j, jugo=True)
+        Ventana.objects.create(partido=self.p, tipo="voto", abre=timezone.now() - timedelta(minutes=1))
+        self.client.force_login(self.admin)
+        acta = self.client.get(reverse("acta", args=[self.p.pk]))
+        self.client.force_login(self.jugadores[0])
+        voto = self.client.get(reverse("jornada", args=[self.p.pk]))
+        for respuesta in [acta, voto]:
+            for indice, dorsal in [(0, 2), (11, 77), (13, 5)]:
+                self.assertContains(respuesta, f'data-polera="{indice}" role="img" aria-label="Polera número {dorsal}"')
+        self.assertContains(acta, "mini-polera", count=4)
+        self.assertContains(voto, "mini-polera", count=3)
+
     def test_directo(self):
         url = reverse("directo", args=[self.p.pk])
         estado = url + "?estado=1"
