@@ -80,6 +80,9 @@ class FantasyTests(TestCase):
         self.assertEqual([e["total"] for e in r.context["duelos"][0]["equipos"]], [13, 13])
         self.assertEqual([d for d, _, _ in r.context["ultima"].ideal], [17, 16])
         self.assertContains(r, "Equipo ideal · 13 pts")
+        self.assertContains(r, 'aria-label="Equipo ideal de la fecha 2"')
+        self.assertContains(r, 'aria-label="Polera número 16"')
+        self.assertContains(r, 'Rivera <b>6 pts</b>')
         rivera = next(j for j in r.context["jugadores"] if j["pk"] == 16)
         self.assertEqual(rivera["serie"], [("Fecha 2", 12), ("Actual", 13)])
         self.assertEqual(rivera["variacion"], 1)
@@ -107,6 +110,15 @@ class FantasyTests(TestCase):
         self.assertEqual(len(cambios[0][3]), 2)
         self.client.force_login(self.b)
         self.assertFalse(self.client.get(self.url).context["movimientos"])
+
+    def test_cancha_ideal(self):
+        from .fantasy import cancha_ideal, NOMBRES
+        MercadoFantasy.objects.create(partido=self.p, incidencias={"6": {"rol": "Arquero"}})
+        self.p.ideal = [(d, NOMBRES[d], 8-i) for i, d in enumerate(self.data["puestos"])]
+        lineas = cancha_ideal(self.p)
+        self.assertEqual([len(l) for l in lineas], [2, 2, 2, 1])
+        self.assertEqual(lineas[-1][0][1], 6)
+        self.assertCountEqual([j[1:] for l in lineas for j in l], self.p.ideal)
 
     def test_puntos(self):
         self.assertEqual(puntuar(dict(goles=1, asistencias=1, nota=9.1, premio=True),

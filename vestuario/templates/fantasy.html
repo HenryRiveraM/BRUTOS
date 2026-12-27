@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Bruto Fantasy{% endblock %}
-{% block estilos_pagina %}<link rel="stylesheet" href="/assets/duelos.css">{% endblock %}
+{% block estilos_pagina %}<link rel="stylesheet" href="/assets/duelos.css?v=ideal1">{% endblock %}
 {% block contenido %}
 <div class="fantasy">
 {% include "franja.html" with titulo="Bruto Fantasy" etiqueta="Liga del vestuario · Desde la fecha 2" imagen="debut/mini/32" only %}
@@ -54,8 +54,24 @@
 <section class="bloque" id="fechas"><h2>Jornadas</h2>
 {% for p in fechas %}<h3>Fecha {{ p.numero }} · {{ p.rival }}</h3><p>{{ p.inicio|date:"d M · H:i" }} · {% if p.publicado %}Final{% elif p == proxima %}Mercado abierto{% else %}Pendiente{% endif %}</p>
 {% if p.publicado %}<details><summary>Equipo ideal · {{ p.total_ideal }} pts</summary>
-<p>Los siete mejores puntajes Fantasy del acta, sin límite de presupuesto ni posición. En caso de empate se ordenan por dorsal.</p>
-{% for d,nombre,pts in p.ideal %}<div class="fila"><span>#{{ d }} · {{ nombre }}</span><b>{{ pts }} pts</b></div>{% endfor %}
+{% if p.ideal %}
+<div class="siete ideal-fantasy">
+  <div class="cancha dibujo" role="group" aria-label="Equipo ideal de la fecha {{ p.numero }}">
+    <i class="area norte"></i><i class="area sur"></i>
+    {% for linea in p.lineas_ideal %}
+    <div class="linea-ideal">
+      {% for indice,d,nombre,pts in linea %}
+      <div class="puesto">
+        <span class="camiseta espalda" data-polera="{{ indice }}" role="img" aria-label="Polera número {{ d }}"></span>
+        <span class="leyenda-puesto">{{ nombre }} <b>{{ pts }} pts</b></span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+<p>Los siete mejores puntajes Fantasy, sin límite de presupuesto ni posición. Desempate por dorsal. La ubicación en cancha es ilustrativa.</p>
+{% endif %}
 {% if p.ideal|length < 7 %}<p>El acta tiene menos de siete jugadores con puntaje.</p>{% endif %}</details>{% endif %}
 {% if p.mio %}<p><b>Tu equipo · {{ p.mio.formacion }}</b></p><p>{{ p.nombres|slice:":7"|join:", " }} · Reservas {{ p.nombres|slice:"7:"|join:", " }}</p>{% endif %}
 {% for entrenador,total,detalle in p.resultados %}<details><summary>{{ entrenador.nombre }} · {{ total }} pts</summary>

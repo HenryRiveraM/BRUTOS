@@ -169,6 +169,31 @@ def resumen(partidos, fichas):
     return precios, registrados, [(fichas[i].jugador, n) for i, n in tabla.most_common()]
 
 
+def cancha_ideal(partido):
+    # La distribución es visual. Conserva los siete mejores y sus puntos.
+    indices = {d: i for i, (d, _, _) in enumerate(POLERAS)}
+    mercado = getattr(partido, "mercado", None)
+    extras = mercado.incidencias if mercado else {}
+    lineas = []
+    campo = []
+    arco = []
+    for d, nombre, puntos in partido.ideal:
+        jugador = (indices[d], d, nombre, puntos)
+        rol = extras.get(str(d), {}).get("rol")
+        if rol == "Arquero" and not arco:
+            arco.append(jugador)
+        else:
+            campo.append((rol == "Defensa", jugador))
+    orden = [j for _, j in sorted(campo, key=lambda fila: fila[0])]
+    if len(orden) % 2:
+        lineas.append(orden[:1])
+        orden = orden[1:]
+    lineas.extend(orden[i:i + 2] for i in range(0, len(orden), 2))
+    if arco:
+        lineas.append(arco)
+    return lineas
+
+
 def analisis(fechas, jugadores, proxima, ahora):
     mercados = [p for p in fechas if p.publicado or p.inicio <= ahora or p == proxima]
     for j in jugadores:
@@ -192,6 +217,7 @@ def analisis(fechas, jugadores, proxima, ahora):
             continue
         mejores = sorted(p.puntos, key=lambda d: (-p.puntos[d], d))[:7]
         p.ideal = [(d, NOMBRES[d], p.puntos[d]) for d in mejores]
+        p.lineas_ideal = cancha_ideal(p)
         p.total_ideal = sum(p.puntos[d] for d in mejores)
         if len(p.resultados) >= 2:
             equipos = {e.entrenador_id: e for e in p.equipos_fantasy.all()}
