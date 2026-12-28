@@ -60,14 +60,32 @@ const seriesJ2 = {
   ]]
 };
 
+const anchosJ2 = {"match-day-v3": 1080, "match-day-v3-vertical": 1127, "399": 1350, "454": 1350, "convocados": 1080, "final-del-partido": 1080, "6-pts": 1080, "463": 1350, "405": 1350, "389": 1800, "464": 1350, "449": 1350, "453": 1350, "convocados-v": 1127, "411": 1350, "426": 1350, "390": 1037, "nuevo-fichaje-v": 1127, "440": 1350, "mvp": 1080, "nuevo-fichaje": 1080};
 const sizesJ2 = {"389": [640, 854], "390": [640, 936], "399": [600, 800], "405": [600, 800], "411": [600, 800], "426": [600, 800], "440": [600, 800], "449": [600, 800], "453": [600, 800], "454": [600, 800], "463": [600, 800], "464": [600, 800], "6-pts": [640, 800], "convocados-v": [640, 1141], "convocados": [640, 800], "final-del-partido": [640, 800], "match-day-v3-vertical": [640, 1141], "match-day-v3": [640, 800], "mvp": [640, 800], "nuevo-fichaje-v": [640, 1141], "nuevo-fichaje": [640, 800]};
+
+// El carrusel fija la altura. Cada foto necesita un ancho distinto en pantallas Retina.
+const ajustarAncho = img => {
+  img.sizes = Math.ceil(img.getBoundingClientRect().width) + 'px';
+};
+const medidas = new ResizeObserver(entries => {
+  for (const entry of entries) ajustarAncho(entry.target);
+});
+
+function cargarFoto(img) {
+  if (img.dataset.candidatas) {
+    ajustarAncho(img);
+    medidas.observe(img);
+    img.srcset = img.dataset.candidatas;
+  }
+  img.src = img.dataset.src;
+}
 
 // Limita la precarga a las fotos cercanas, también dentro del carrusel horizontal.
 const cercanas = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
   for (const { target, isIntersecting } of entries) {
     if (!isIntersecting) continue;
     cercanas.unobserve(target);
-    target.src = target.dataset.src;
+    cargarFoto(target);
   }
 }, { rootMargin: '400px 300px', scrollMargin: '0px 300px' }) : null;
 
@@ -92,16 +110,29 @@ for (const gallery of document.querySelectorAll('.galeria-debut')) {
     [thumbnail.width, thumbnail.height] = (tercera ? sizesJ3 : serie ? sizesJ2 : sizes)[file];
     thumbnail.style.aspectRatio = thumbnail.width + " / " + thumbnail.height;
     thumbnail.decoding = 'async';
-    const movil = matchMedia('(max-width: 600px)').matches;
-    const ruta = tercera ? 'jornada-3/mini/' + file : serie
-      ? (movil ? 'rapido/j2/' : 'jornada-2/mini/') + file
-      : file === 'equipo' ? 'rapido/equipo-720'
-      : [15, 30, 35].includes(file) ? 'rapido/' + file : 'debut/mini/' + file;
-    thumbnail.dataset.src = '/assets/' + ruta + '.webp';
-    if (cercanas) cercanas.observe(thumbnail);
-    else thumbnail.src = thumbnail.dataset.src;
+    const opciones = [];
+    if (tercera) {
+      opciones.push('/assets/jornada-3/mini/' + file + '.webp 480w', link.href + ' 1440w');
+      if (thumbnail.width > thumbnail.height) {
+        link.href = '/assets/jornada-3/hd/' + file + '.webp';
+        opciones.push(link.href + ' 2560w');
+      }
+    } else if (serie) {
+      opciones.push('/assets/rapido/j2/' + file + '.webp 360w',
+        '/assets/jornada-2/mini/' + file + '.webp ' + thumbnail.width + 'w',
+        link.href + ' ' + anchosJ2[file] + 'w');
+    } else {
+      opciones.push('/assets/debut/mini/' + file + '.webp 400w');
+      if (file === 'equipo') opciones.push('/assets/rapido/equipo-720.webp 720w');
+      if ([15, 30, 35].includes(file)) opciones.push('/assets/rapido/' + file + '.webp 800w');
+      opciones.push(link.href + ' ' + thumbnail.width + 'w');
+    }
+    thumbnail.dataset.src = link.href;
+    thumbnail.dataset.candidatas = opciones.join(', ');
     link.append(thumbnail);
     gallery.append(link);
+    if (cercanas) cercanas.observe(thumbnail);
+    else cargarFoto(thumbnail);
   }
   const bar = document.createElement('div');
   bar.className = 'cab-album';
