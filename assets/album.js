@@ -1,3 +1,47 @@
+const seriesJ3 = {
+  partido3: ['En la cancha', [[4912, "Bruto FC y Brugui de frente"],
+    [4631, "Jugador de Bruto FC con las manos en la cintura"],
+    [4652, "Compañeros junto al campo"],
+    [4658, "Dos compañeros antes del encuentro"],
+    [4669, "El arco bajo el cielo nublado"],
+    [4684, "El número 2 en el mediocampo"],
+    [4724, "Bruto FC junto a la banda"],
+    [4726, "Sebas corre con la número 7"],
+    [4741, "Jugador frente a la banda"],
+    [4745, "Bruto FC en campo propio"],
+    [4764, "Lucas sigue la jugada"],
+    [4778, "Disputa del balón junto a la grada"],
+    [4782, "Jugadores en el área"],
+    [4793, "Jugador junto al árbitro"],
+    [4798, "Esperando el pase"],
+    [4801, "Balón disputado entre dos rivales"],
+    [4805, "Regreso al mediocampo"],
+    [4821, "Marcaje junto a las gradas"],
+    [4826, "Nacho en carrera"],
+    [4830, "Avance por la banda"],
+    [4833, "Jugada frente al arco"],
+    [4840, "El equipo reunido"],
+    [4845, "Los Brutos vuelven a la cancha"],
+    [4852, "Compañeros en la mitad del campo"],
+    [4853, "El equipo sale en grupo"],
+    [4860, "Jugadores con Brugui al fondo"],
+    [4865, "Una sonrisa en la cancha"],
+    [4872, "El plantel de espaldas"],
+    [4877, "Nacho con la número 4"],
+    [4914, "Los Brutos en formación"],
+    [4926, "Saludo a la cámara"],
+    [4934, "Pausa para hidratarse"],
+    [4944, "Entre risas junto a la cancha"],
+    [4955, "Brugui con sus compañeros"],
+    [4957, "Chichero con la número 9"]]],
+  barra: ['Desde la tribuna', [[4975, "La barra de Bruto FC en las gradas"],
+    [4995, "La afición de Bruto FC en la jornada 3"],
+    [4976, "La afición reunida en la tribuna"],
+    [4988, "La barra en las gradas azules"],
+    [4984, "Sonrisas en la grada"]]]
+};
+const sizesJ3 = {"4631": [480, 640], "4652": [480, 640], "4658": [480, 640], "4669": [480, 854], "4684": [480, 640], "4724": [480, 854], "4726": [480, 641], "4741": [480, 640], "4745": [480, 641], "4764": [480, 641], "4778": [480, 640], "4782": [480, 641], "4793": [480, 640], "4798": [480, 641], "4801": [480, 640], "4805": [480, 640], "4821": [480, 640], "4826": [480, 640], "4830": [480, 640], "4833": [480, 640], "4840": [480, 641], "4845": [480, 270], "4852": [480, 640], "4853": [480, 640], "4860": [480, 641], "4865": [480, 641], "4872": [480, 640], "4877": [480, 640], "4912": [480, 270], "4914": [480, 270], "4926": [480, 854], "4934": [480, 854], "4944": [480, 641], "4955": [480, 640], "4957": [480, 854], "4975": [480, 360], "4976": [480, 360], "4984": [480, 360], "4988": [480, 640], "4995": [480, 640]};
+
 const seriesJ2 = {
   cancha: ['En la cancha', [
     [449, 'Estirada hacia el palo'], [390, 'Seto con el dorsal 6'], [440, 'Junior con el balón'],
@@ -28,7 +72,8 @@ const cercanas = 'IntersectionObserver' in window ? new IntersectionObserver(ent
 }, { rootMargin: '400px 300px', scrollMargin: '0px 300px' }) : null;
 
 for (const gallery of document.querySelectorAll('.galeria-debut')) {
-  const serie = seriesJ2[gallery.dataset.serie];
+  const tercera = seriesJ3[gallery.dataset.serie];
+  const serie = tercera || seriesJ2[gallery.dataset.serie];
   const photos = serie ? serie[1] : [
     ['equipo', 'El equipo en la Canchita Negra'], [30, 'Remate en el aire'],
     [20, 'Entre risas'], [21, 'Saludo desde la cancha'], [24, 'La espalda del siete'],
@@ -40,15 +85,15 @@ for (const gallery of document.querySelectorAll('.galeria-debut')) {
   const sizes = {"15": [1280, 961], "equipo": [1800, 1350], "19": [1280, 1921], "35": [1280, 960], "18": [1280, 1920], "33": [1280, 1920], "25": [1280, 1921], "29": [1280, 1565], "24": [1280, 1921], "32": [1280, 1921], "31": [1280, 1707], "30": [1280, 960], "26": [1280, 1888], "21": [1280, 1921], "20": [1280, 1920], "16": [1280, 1921]};
   for (const [file, alt] of photos) {
     const link = document.createElement('a');
-    link.href = (serie ? '/assets/jornada-2/' : '/assets/debut/') + file + '.webp';
+    link.href = (tercera ? '/assets/jornada-3/' : serie ? '/assets/jornada-2/' : '/assets/debut/') + file + '.webp';
     const thumbnail = new Image();
     thumbnail.loading = 'lazy';
     thumbnail.alt = alt;
-    [thumbnail.width, thumbnail.height] = (serie ? sizesJ2 : sizes)[file];
+    [thumbnail.width, thumbnail.height] = (tercera ? sizesJ3 : serie ? sizesJ2 : sizes)[file];
     thumbnail.style.aspectRatio = thumbnail.width + " / " + thumbnail.height;
     thumbnail.decoding = 'async';
     const movil = matchMedia('(max-width: 600px)').matches;
-    const ruta = serie
+    const ruta = tercera ? 'jornada-3/mini/' + file : serie
       ? (movil ? 'rapido/j2/' : 'jornada-2/mini/') + file
       : file === 'equipo' ? 'rapido/equipo-720'
       : [15, 30, 35].includes(file) ? 'rapido/' + file : 'debut/mini/' + file;
